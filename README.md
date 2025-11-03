@@ -1,20 +1,193 @@
-# Introduction 
-TODO: Give a short introduction of your project. Let this section explain the objectives or the motivation behind this project. 
+<h1 align="center">New React App</h1>
 
-# Getting Started
-TODO: Guide users through getting your code up and running on their own system. In this section you can talk about:
-1.	Installation process
-2.	Software dependencies
-3.	Latest releases
-4.	API references
+# Usage
 
-# Build and Test
-TODO: Describe and show how to build your code and run the tests. 
+Then, based on your package manager:
 
-# Contribute
-TODO: Explain how other users and developers can contribute to make your code better. 
+## npm
 
-If you want to learn more about creating good readme files then refer the following [guidelines](https://docs.microsoft.com/en-us/azure/devops/repos/git/create-a-readme?view=azure-devops). You can also seek inspiration from the below readme files:
-- [ASP.NET Core](https://github.com/aspnet/Home)
-- [Visual Studio Code](https://github.com/Microsoft/vscode)
-- [Chakra Core](https://github.com/Microsoft/ChakraCore)
+```sh
+npm install
+```
+
+```sh
+npm run dev
+```
+
+## yarn
+
+```sh
+yarn
+```
+
+```sh
+yarn dev
+```
+
+<br />
+
+> [!TIP]
+> Remember to update the project name inside the `package.json` file.
+
+<br />
+
+## ⚗️ Technologies list
+
+-   [TypeScript](https://www.typescriptlang.org/)
+-   [Sass](https://sass-lang.com/)
+-   [Redux Toolkit](https://redux-toolkit.js.org/)
+-   [Router](https://reactrouter.com/)
+-   [Axios](https://axios-http.com/)
+-   [Moment](https://momentjs.com/)
+-   [ESlint](https://eslint.org/) & [Prettier](https://prettier.io/)
+
+---
+
+<br />
+
+> [!TIP]
+> After cloning the repo you can delete all the previous text for a cleaner README.
+
+<br />
+
+This is a blank README file that you can customize at your needs.\
+Describe your project, how it works and how to contribute to it.
+
+<br />
+
+# 🚀 Available Scripts
+
+In the project directory, you can run:
+
+<br />
+
+## ⚡️ start
+
+```
+npm start
+```
+
+or
+
+```
+yarn start
+```
+
+Runs the app in the development mode.\
+Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+
+<br />
+
+## 🧪 test
+
+```
+npm test
+```
+
+or
+
+```
+yarn test
+```
+
+Launches the test runner in the interactive watch mode.
+
+<br />
+
+## 🦾 build
+
+```
+npm build
+```
+
+or
+
+```
+yarn build
+```
+
+Builds the app for production to the `build` folder.\
+It correctly bundles React in production mode and optimizes the build for the best performance.
+
+The build is minified and the filenames include the hashes.
+
+<br />
+
+## 🧶 lint
+
+```
+npm lint
+```
+
+or
+
+```
+yarn lint
+```
+
+Creates a `.eslintcache` file in which ESLint cache is stored. Running this command can dramatically improve ESLint's running time by ensuring that only changed files are linted.
+
+<br />
+
+## 🎯 format
+
+```
+npm format
+```
+
+or
+
+```
+yarn format
+```
+
+Checks if your files are formatted. This command will output a human-friendly message and a list of unformatted files, if any.
+
+<br />
+
+# 🧬 Project structure
+
+This is the structure of the files in the project:
+
+```sh
+    │
+    ├── public                  # public files (favicon, .htaccess, manifest, ...)
+    ├── src                     # source files
+    │   ├── __tests__           # all test files
+    │   ├── components
+    │   ├── pages
+    │   ├── resources           # images, constants and other static resources
+    │   ├── store               # Redux store
+    │   │   ├── actions         # store's actions
+    │   │   └── reducers        # store's reducers
+    │   ├── styles
+    │   ├── types               # data interfaces
+    │   ├── utility             # utilities functions and custom components
+    │   ├── App.tsx
+    │   ├── index.tsx
+    │   ├── RootComponent.tsx   # React component with all the routes
+    │   ├── serviceWorker.ts
+    │   ├── setupTests.ts
+    │   └── vite-env.d.ts
+    ├── .env
+    ├── .eslintignore
+    ├── .eslintrc.js
+    ├── .gitignore
+    ├── .prettierrc
+    ├── index.html
+    ├── jest.config.cjs
+    ├── package.json
+    ├── README.md
+    ├── tsconfig.json
+    └── vite.config.json
+```
+
+# 📖 Learn More
+
+You can learn more in the [Vite documentation](https://vitejs.dev/guide/).
+
+To learn React, check out the [React documentation](https://reactjs.org/).
+
+#
+
+<p align="center">Bootstrapped with Vite.</p>
