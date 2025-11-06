@@ -1,0 +1,5 @@
+stages:
+  - template: ..\shared\deploy-infrastructure-terraform.yml
+  - template: ..\shared\build-image-and-push-to-acr.yml
+  #- template: ..\shared\snyk-security-scan.yml
+  - template: ..\shared\deploy-to-kubernetes.yml

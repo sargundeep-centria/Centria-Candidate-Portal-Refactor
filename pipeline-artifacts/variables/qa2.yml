@@ -1,0 +1,26 @@
+variables:
+  env: qa
+
+  #azure
+  azureServiceConnectionName: "ARM-QA-Family"
+  kubernetesServiceConnectionNameApi: FamilyConnect-QA2-aks-cluster-family-qa-familyconnectportal-1732780079297
+  containerRegistryServiceConnection: acr-$(env)2-Family
+  appInsightsName: $(appName)-appinsights-$(env)
+  appInsightsResourceGroupName: Test-Family-CareConnect
+
+  #docker
+  containerRegistry: centriaacrfamily$(env)
+
+  #keyVault
+  keyVaultName: centria-keyvault-fy-$(env)
+  keyVaultResourceGroupName: Test-Family-CareConnect
+  keyVaultTenantId: 1cde4cd1-e5ba-4934-9c27-8751ec550d76
+  appInsightsInstrumentationKeyName: $(appName)-appinsights-key
+
+  #terraform state
+  stateResourceGroup: Test-Family-CareConnect
+  stateStorageName: terrafomstatestgfy$(env)
+  stateStorageContainerName: $(appName)
+
+  #environment
+  kubernetesEnvironment: FamilyConnect-QA2

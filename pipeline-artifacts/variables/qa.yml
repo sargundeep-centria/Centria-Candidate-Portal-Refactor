@@ -1,0 +1,29 @@
+variables:
+  env: qa
+  careConnectQGlobalSignInUrl: "https://qglobal.pearsonassessments.com/qg/login.seam"
+  careConnectAcuityGuidanceUrl: "https://pulse.senseilabs.com/academy/index.html#/asset/acuity-guidance/"
+  careConnectWeeklySessionSummaryFeedbackUrl: "https://forms.gle/6hZVHeYhv7UoLQ7U8"
+
+  #azure
+  azureServiceConnectionName: "ARM-QA"
+  kubernetesServiceConnectionNameApi: CareConnect-QA-aks-cluster-qa-careconnectportal-1649079148084
+  containerRegistryServiceConnection: acr-$(env)
+  appInsightsName: $(appName)-appinsights-$(env)
+  appInsightsResourceGroupName: centria-$(env)-env-rg
+
+  #docker
+  containerRegistry: centriaacrfamily$(env)
+
+  #keyVault
+  keyVaultName: centria-keyvault-fy-centria-$(env)
+  keyVaultResourceGroupName: centria-$(env)-env-rg
+  keyVaultTenantId: 1cde4cd1-e5ba-4934-9c27-8751ec550d76
+  appInsightsInstrumentationKeyName: $(appName)-appinsights-key
+
+  #terraform state
+  stateResourceGroup: centria-$(env)-env-rg
+  stateStorageName: terrafomstatestg$(env)
+  stateStorageContainerName: $(appName)
+
+  #environment
+  kubernetesEnvironment: CareConnect-QA

@@ -1,0 +1,87 @@
+stages:
+  - stage: DeployAppToAzure
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: BuildApp
+        steps:
+          - task: NodeTool@0
+            inputs:
+              versionSpec: "14.17.x"
+          - task: AzureKeyVault@2
+            displayName: "pull key vault secrets"
+            inputs:
+              azureSubscription: $(azureServiceConnectionName)
+              KeyVaultName: $(keyVaultName)
+              SecretsFilter: "*"
+              RunAsPreJob: true
+          - task: ArchiveFiles@2
+            displayName: "zip api manifest"
+            inputs:
+              rootFolderOrFile: "$(System.DefaultWorkingDirectory)/packages/app-shell/app.manifest.prod.json"
+              includeRootFolder: false
+              archiveType: "zip"
+              archiveFile: "$(Build.ArtifactStagingDirectory)/temp/appManifest.zip"
+              replaceExistingArchive: true
+              verbose: true
+          - task: FileTransform@1.206.0
+            displayName: "Transform appsettings.json"
+            inputs:
+              folderPath: "$(Build.ArtifactStagingDirectory)/temp/appManifest.zip"
+              targetFiles: "**/app.manifest.prod.json"
+              fileType: json
+          - task: ExtractFiles@1
+            displayName: "Extract appManifest to src"
+            inputs:
+              archiveFilePatterns: "$(Build.ArtifactStagingDirectory)/temp/appManifest.zip"
+              destinationFolder: "$(System.DefaultWorkingDirectory)/packages/app-shell"
+              cleanDestinationFolder: false
+              overwriteExistingFiles: true
+          - task: YarnInstaller@3
+            displayName: "install yarn"
+            inputs:
+              versionSpec: "1.x"
+          - task: Npm@1
+            displayName: "install lerna"
+            inputs:
+              command: "custom"
+              customCommand: "install -g lerna"
+          - task: CmdLine@2
+            displayName: "install node dependencies"
+            inputs:
+              workingDirectory: $(System.DefaultWorkingDirectory)
+              script: lerna bootstrap
+          - task: Yarn@3
+            displayName: "build app"
+            inputs:
+              projectDirectory: "$(System.DefaultWorkingDirectory)"
+              arguments: "run build:mf:prod:integrated"
+              productionMode: true
+          - task: CmdLine@2
+            displayName: "list artifacts"
+            inputs:
+              workingDirectory: $(System.DefaultWorkingDirectory)/packages/app-shell/dist
+              script: ls -l
+          - task: ArchiveFiles@2
+            displayName: "zip api artifacts"
+            inputs:
+              rootFolderOrFile: "$(System.DefaultWorkingDirectory)/packages/app-shell/dist"
+              includeRootFolder: false
+              archiveType: "zip"
+              archiveFile: "$(Build.ArtifactStagingDirectory)/published/RapidQuoteUI.zip"
+              replaceExistingArchive: true
+              verbose: true
+          - task: AzureRmWebAppDeployment@4
+            displayName: "deploy care connect portal to azure web app"
+            inputs:
+              ConnectionType: "AzureRM"
+              azureSubscription: $(azureServiceConnectionName)
+              appType: "webApp"
+              WebAppName: $(webAppName)
+              packageForLinux: $(Build.ArtifactStagingDirectory)/published/**/*.zip
+          - task: AzureAppServiceManage@0
+            displayName: "restart care connect portal service"
+            inputs:
+              azureSubscription: $(azureServiceConnectionName)
+              Action: "Restart Azure App Service"
+              WebAppName: $(webAppName)

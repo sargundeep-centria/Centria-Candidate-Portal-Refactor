@@ -1,0 +1,9 @@
+trigger:
+- beta
+
+variables:
+- template:  ..\variables\shared.yml
+- template:  ..\variables\beta.yml
+
+stages:
+- template:  ..\stages\azure-pipeline-stages-beta.yml

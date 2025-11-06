@@ -1,0 +1,8 @@
+trigger: none
+
+variables:
+  - template: ..\variables\shared.yml
+  - template: ..\variables\qa2.yml
+
+stages:
+  - template: ..\stages\azure-pipeline-stages-qa-validation.yml

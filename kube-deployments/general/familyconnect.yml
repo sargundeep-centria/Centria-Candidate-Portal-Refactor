@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: familyconnectportal-deployment
+  namespace: "#{familyConnectPortalNamespace}#"
+  labels:
+    app: familyconnectportal-deployment
+spec:
+  selector:
+    matchLabels:
+      app: familyconnectportal
+  template:
+    metadata:
+      labels:
+        app: familyconnectportal
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+      automountServiceAccountToken: false
+      containers:
+        - image: #{containerRegistry}#.azurecr.io/#{familyConnectPortalImageName}#:#{packageVersionNumber}#
+          name: familyconnectportal
+          securityContext:
+            readOnlyRootFilesystem: true
+            privileged: false
+            allowPrivilegeEscalation: false
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: log-volume
+              mountPath: "/var/tmp/"
+            - name: nginx-confd-volume
+              mountPath: "/etc/nginx/conf.d"
+      volumes:
+        - name: log-volume
+          emptyDir: {}
+        - name: nginx-confd-volume
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: familyconnectportal-internal-service
+  labels:
+    app: familyconnectportal-internal-service
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+spec:
+  type: LoadBalancer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+  selector:
+    app: familyconnectportal
+---
+

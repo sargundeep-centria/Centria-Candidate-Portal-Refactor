@@ -1,0 +1,26 @@
+variables:
+  env: prod
+
+  #azure
+  azureServiceConnectionName: "ARM-PROD-Family"
+  kubernetesServiceConnectionNameApi:  FamilyConnect-PROD-aks-cluster-family-prod-familyconnectportal-1733329326876
+  containerRegistryServiceConnection: acr-$(env)-Family
+  appInsightsName: $(appName)-appinsights-$(env)
+  appInsightsResourceGroupName: Prod-Family-CareConnect
+
+  #docker
+  containerRegistry: centriaacrfamily$(env)
+
+  #keyVault
+  keyVaultName: centria-keyvault-fy-$(env)
+  keyVaultResourceGroupName: Prod-Family-CareConnect
+  keyVaultTenantId: 1cde4cd1-e5ba-4934-9c27-8751ec550d76
+  appInsightsInstrumentationKeyName: $(appName)-appinsights-key
+
+  #terraform state
+  stateResourceGroup: Prod-Family-CareConnect
+  stateStorageName: terrafomstatestgfy$(env)
+  stateStorageContainerName: $(appName)
+
+  #environment
+  kubernetesEnvironment: FamilyConnect-PROD

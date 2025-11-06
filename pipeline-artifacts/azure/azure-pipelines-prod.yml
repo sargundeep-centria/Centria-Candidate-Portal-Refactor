@@ -1,0 +1,9 @@
+trigger:
+- prod
+
+variables:
+- template:  ..\variables\shared.yml
+- template:  ..\variables\prod.yml
+
+stages:
+- template:  ..\stages\azure-pipeline-stages-prod.yml

@@ -1,0 +1,83 @@
+stages:
+  - stage: BuildContainerAndDeployToAcr
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: BuildContainerAndDeployToAcr
+        steps:
+          - task: AzureKeyVault@2
+            displayName: "pull key vault secrets"
+            inputs:
+              azureSubscription: $(azureServiceConnectionName)
+              KeyVaultName: $(keyVaultName)
+              SecretsFilter: "*"
+              RunAsPreJob: true
+          - script: |
+              echo "Creating temp folder for zip if not exists..."
+              mkdir -p $(Build.ArtifactStagingDirectory)/temp
+
+              echo "Navigating to API directory..."
+              cd $(System.DefaultWorkingDirectory)/packages/app-shell
+
+
+              echo "Zipping app.manifest.prod.json with verbose output..."
+              zip -v $(Build.ArtifactStagingDirectory)/temp/appManifest.zip app.manifest.prod.json
+
+              echo "Zip completed."
+            displayName: "Zip app.manifest.prod.json manually"
+          - task: FileTransform@2
+            displayName: "Transform app manifest"
+            inputs:
+              folderPath: "$(Build.ArtifactStagingDirectory)/temp/appManifest.zip"
+              xmlTransformationRules: false
+              jsonTargetFiles: "**/app.manifest.prod.json"
+          - task: ExtractFiles@1
+            displayName: "Extract app manifest to src"
+            inputs:
+              archiveFilePatterns: "$(Build.ArtifactStagingDirectory)/temp/appManifest.zip"
+              destinationFolder: "$(System.DefaultWorkingDirectory)/packages/app-shell"
+              cleanDestinationFolder: false
+              overwriteExistingFiles: true
+          - script: |
+              echo "Creating temp folder for zip if not exists..."
+              mkdir -p $(Build.ArtifactStagingDirectory)/temp
+
+              echo "Navigating to API directory..."
+              cd $(System.DefaultWorkingDirectory)/packages/app-shell
+
+              echo "Zipping build.manifest.prod.json with verbose output..."
+              zip -v $(Build.ArtifactStagingDirectory)/temp/buildManifest.zip build.manifest.json
+
+              echo "Zip completed."
+            displayName: "Zip build.manifest.prod.json manually"
+          - task: FileTransform@2
+            displayName: "Transform build manifest"
+            inputs:
+              folderPath: "$(Build.ArtifactStagingDirectory)/temp/buildManifest.zip"
+              xmlTransformationRules: false
+              jsonTargetFiles: "**/build.manifest.json"
+          - task: ExtractFiles@1
+            displayName: "Extract build manifest to src"
+            inputs:
+              archiveFilePatterns: "$(Build.ArtifactStagingDirectory)/temp/buildManifest.zip"
+              destinationFolder: "$(System.DefaultWorkingDirectory)/packages/app-shell"
+              cleanDestinationFolder: false
+              overwriteExistingFiles: true
+          - task: DockerInstaller@0
+            displayName: "install docker"
+          - task: Docker@2
+            displayName: "build careconnect portal container image"
+            inputs:
+              containerRegistry: $(containerRegistryServiceConnection)
+              repository: $(familyConnectPortalImageName)
+              command: build
+              Dockerfile: container-spec/Dockerfile
+              buildContext: "."
+              tags: $(packageVersionNumber)
+          - task: Docker@2
+            displayName: "push careconnect portal image to registry"
+            inputs:
+              containerRegistry: $(containerRegistryServiceConnection)
+              repository: $(familyConnectPortalImageName)
+              command: push
+              tags: $(packageVersionNumber)

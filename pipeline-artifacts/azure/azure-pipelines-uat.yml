@@ -1,0 +1,9 @@
+trigger:
+- uat
+
+variables:
+- template:  ..\variables\shared.yml
+- template:  ..\variables\uat.yml
+
+stages:
+- template:  ..\stages\azure-pipeline-stages-uat.yml
