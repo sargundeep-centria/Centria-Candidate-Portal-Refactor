@@ -4,6 +4,16 @@
 
 Then, based on your package manager:
 
+## pnpm (recommended)
+
+```sh
+pnpm install
+```
+
+```sh
+pnpm dev
+```
+
 ## npm
 
 ```sh
@@ -64,6 +74,10 @@ In the project directory, you can run:
 ## ⚡️ start
 
 ```
+pnpm start
+```
+
+```
 npm start
 ```
 
@@ -81,6 +95,10 @@ Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
 ## 🧪 test
 
 ```
+pnpm test
+```
+
+```
 npm test
 ```
 
@@ -95,6 +113,10 @@ Launches the test runner in the interactive watch mode.
 <br />
 
 ## 🦾 build
+
+```
+pnpm build
+```
 
 ```
 npm build
@@ -116,6 +138,10 @@ The build is minified and the filenames include the hashes.
 ## 🧶 lint
 
 ```
+pnpm lint
+```
+
+```
 npm lint
 ```
 
@@ -130,6 +156,10 @@ Creates a `.eslintcache` file in which ESLint cache is stored. Running this comm
 <br />
 
 ## 🎯 format
+
+```
+pnpm format
+```
 
 ```
 npm format

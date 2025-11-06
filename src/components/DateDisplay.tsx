@@ -15,8 +15,8 @@ const DateDisplay: React.FC = () => {
     }, [])
 
     return (
-        <div style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}>
-            <span style={{ color: 'orange' }}>{date}</span>
+        <div className="date-display">
+            <span className="date-display__text">{date}</span>
         </div>
     )
 }

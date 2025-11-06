@@ -3,9 +3,11 @@ import DateDisplay from '../components/DateDisplay'
 
 const HomePage: React.FC = () => {
     return (
-        <div style={{ position: 'relative', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center', flexDirection: 'column' }}>
-            <h1 style={{ fontSize: '4em' }}>Welcome to Candidate Portal!</h1>
-            <DateDisplay />
+        <div className="home-page">
+            <h1 className="home-page__title">Welcome to Candidate Portal!</h1>
+            <div className="home-page__content">
+                <DateDisplay />
+            </div>
         </div>
     )
 }

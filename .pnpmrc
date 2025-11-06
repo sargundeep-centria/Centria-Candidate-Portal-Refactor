@@ -1,0 +1,11 @@
+# Strict peer dependencies (recommended for better dependency resolution)
+strict-peer-dependencies=false
+
+# Auto install peers (helps with React ecosystem)
+auto-install-peers=true
+
+# Shamefully hoist (only if you encounter issues with module resolution)
+# shamefully-hoist=true
+
+# Store directory (optional, uses default if not specified)
+# store-dir=~/.pnpm-store
