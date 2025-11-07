@@ -1,29 +1,26 @@
 variables:
   env: qa
-  careConnectQGlobalSignInUrl: "https://qglobal.pearsonassessments.com/qg/login.seam"
-  careConnectAcuityGuidanceUrl: "https://pulse.senseilabs.com/academy/index.html#/asset/acuity-guidance/"
-  careConnectWeeklySessionSummaryFeedbackUrl: "https://forms.gle/6hZVHeYhv7UoLQ7U8"
 
   #azure
-  azureServiceConnectionName: "ARM-QA"
-  kubernetesServiceConnectionNameApi: CareConnect-QA-aks-cluster-qa-careconnectportal-1649079148084
-  containerRegistryServiceConnection: acr-$(env)
+  azureServiceConnectionName: "ARM-QA-Ai"
+  kubernetesServiceConnectionNameApi: CandidatePortal-QA2-aks-cluster-ai-qa-candidateportal-1762491798726
+  containerRegistryServiceConnection: acr-$(env)-Ai
   appInsightsName: $(appName)-appinsights-$(env)
-  appInsightsResourceGroupName: centria-$(env)-env-rg
+  appInsightsResourceGroupName: centria-ai-$(env)-rg
 
   #docker
-  containerRegistry: centriaacrfamily$(env)
+  containerRegistry: centriaacrai$(env)
 
   #keyVault
-  keyVaultName: centria-keyvault-fy-centria-$(env)
-  keyVaultResourceGroupName: centria-$(env)-env-rg
+  keyVaultName: key-vault-ai-$(env)
+  keyVaultResourceGroupName: centria-ai-$(env)-rg
   keyVaultTenantId: 1cde4cd1-e5ba-4934-9c27-8751ec550d76
   appInsightsInstrumentationKeyName: $(appName)-appinsights-key
 
   #terraform state
-  stateResourceGroup: centria-$(env)-env-rg
-  stateStorageName: terrafomstatestg$(env)
+  stateResourceGroup: centria-ai-$(env)-rg
+  stateStorageName: terrafomstatestgfy$(env)
   stateStorageContainerName: $(appName)
 
   #environment
-  kubernetesEnvironment: CareConnect-QA
+  kubernetesEnvironment: CandidatePortal-QA2

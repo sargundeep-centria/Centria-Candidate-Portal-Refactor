@@ -1,11 +1,11 @@
 variables:
-  endpoints.backendApiUrl: "$(familyConnectBackendApiUrl)"
-  endpoints.familyPathSuffix: "$(familycareConnectPathSuffix)"
+  endpoints.backendApiUrl: "$(candidatePortalBackendApiUrl)"
+  endpoints.apiPathSuffix: "$(candidatePortalApiPathSuffix)"
 
-  appInsights.instrumentationKey: "$(familyconnectportal-appinsights-key)"
+  appInsights.instrumentationKey: "$(candidateportal-appinsights-key)"
 
   #global
-  appName: "familyconnectportal"
+  appName: "candidateportal"
   majorVersion: "1"
   minorVersion: "0"
   releaseVersion: "1"
@@ -13,22 +13,18 @@ variables:
   packageVersionNumber: "$(majorVersion).$(minorVersion).$(releaseVersion).$(patch)"
 
   #app runtime
-  dotNetVersion: "5.0.x"
+  nodeVersion: "20.x"
 
   #docker
-  familyConnectPortalNamespace: $(appName)
-  familyConnectPortalImageName: centria.familyconnect.admin
+  candidatePortalNamespace: $(appName)
+  candidatePortalImageName: centria.candidate.portal
 
   #azure webapp
   appRegion: "North Central US"
 
   #snyk security scan
-  snykServiceConnection: snyk
-  snykTestType: container
-  snykMonitor: always
 
   #SonarCloud
-  sonarcloudserviceconnection: Sonar-Centria-Family-Connect-WebApp
   organization: centriahealthcare
-  projectKey: centriahealthcare_Centria.Family.Connect.WebApp
-  projectname: Centria.Family.Connect.WebApp
+  projectKey: centriahealthcare_Centria.AI.Candidate.Portal
+  projectname: Centria.AI.Candidate.Portal

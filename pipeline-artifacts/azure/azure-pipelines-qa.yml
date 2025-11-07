@@ -1,5 +1,5 @@
 trigger:
-  - qa3_deploy
+  - qa_deploy
 
 variables:
   - template: ..\variables\shared.yml

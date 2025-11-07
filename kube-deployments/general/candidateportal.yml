@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: candidateportal-deployment
+  namespace: "#{candidatePortalNamespace}#"
+  labels:
+    app: candidateportal-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: candidateportal
+  template:
+    metadata:
+      labels:
+        app: candidateportal
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+      automountServiceAccountToken: false
+      containers:
+        - image: #{containerRegistry}#.azurecr.io/#{candidatePortalImageName}#:#{packageVersionNumber}#
+          name: candidateportal
+          securityContext:
+            readOnlyRootFilesystem: true
+            privileged: false
+            allowPrivilegeEscalation: false
+          ports:
+            - containerPort: 8080
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          volumeMounts:
+            - name: log-volume
+              mountPath: "/var/tmp/"
+            - name: nginx-confd-volume
+              mountPath: "/etc/nginx/conf.d"
+      volumes:
+        - name: log-volume
+          emptyDir: {}
+        - name: nginx-confd-volume
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: candidateportal-internal-service
+  namespace: "#{candidatePortalNamespace}#"
+  labels:
+    app: candidateportal-internal-service
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+spec:
+  type: LoadBalancer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+  selector:
+    app: candidateportal
+---
+

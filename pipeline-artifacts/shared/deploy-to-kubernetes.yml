@@ -76,6 +76,6 @@ stages:
                   inputs:
                     action: deploy
                     kubernetesServiceConnection: $(kubernetesServiceConnectionNameApi)
-                    namespace: $(familyConnectPortalNamespace)
+                    namespace: $(candidatePortalNamespace)
                     manifests: |
-                      $(Pipeline.Workspace)/kubemanifests/familyconnect.yml
+                      $(Pipeline.Workspace)/kubemanifests/candidateportal.yml
