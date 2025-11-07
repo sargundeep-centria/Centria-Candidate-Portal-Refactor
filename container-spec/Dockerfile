@@ -63,7 +63,7 @@ RUN set -eux; \
 
 # Copy application files and config
 EXPOSE 8080
-COPY --from=build /usr/container-spec/default.conf /etc/nginx/nginx.conf
+COPY ./container-spec/default.conf /etc/nginx/nginx.conf
 COPY --from=build /usr/build/ /usr/share/nginx/html
 
 # Set non-root service user
