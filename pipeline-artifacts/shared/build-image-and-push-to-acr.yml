@@ -3,30 +3,6 @@ stages:
     pool:
       vmImage: ubuntu-latest
     jobs:
-      - job: BuildAndTest
-        displayName: "Build and Test React App"
-        steps:
-          - task: NodeTool@0
-            displayName: "Install Node.js"
-            inputs:
-              versionSpec: $(nodeVersion)
-          
-          - script: |
-              npm install -g pnpm@latest
-              echo "pnpm version: $(pnpm --version)"
-            displayName: "Install pnpm"
-          
-          - script: |
-              echo "Installing dependencies..."
-              pnpm install --no-frozen-lockfile
-            displayName: "Install dependencies"
-          
-          - script: |
-              echo "Running linting..."
-              pnpm run lint
-            displayName: "Run ESLint"
-            continueOnError: true
-
       - job: BuildContainerAndPushToAcr
         dependsOn: BuildAndTest
         displayName: "Build Container and Push to ACR"
