@@ -9,7 +9,7 @@ RUN npm install -g pnpm@latest
 COPY package.json pnpm-lock.yaml* .pnpmrc* ./
 
 # Install dependencies
-RUN pnpm install --frozen-lockfile
+RUN pnpm install --no-frozen-lockfile
 
 # Copy source code and configuration files
 COPY . .
