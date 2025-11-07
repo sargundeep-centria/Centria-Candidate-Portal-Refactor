@@ -4,7 +4,6 @@ stages:
       vmImage: ubuntu-latest
     jobs:
       - job: BuildContainerAndPushToAcr
-        dependsOn: BuildAndTest
         displayName: "Build Container and Push to ACR"
         steps:
           - task: AzureKeyVault@2
