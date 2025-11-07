@@ -19,7 +19,7 @@ variables:
 
   #terraform state
   stateResourceGroup: centria-ai-$(env)-rg
-  stateStorageName: terrafomstatestgfy$(env)
+  stateStorageName: terrafomstatestgai$(env)
   stateStorageContainerName: $(appName)
 
   #environment
