@@ -1,0 +1,26 @@
+variables:
+  env: qa
+
+  #azure
+  azureServiceConnectionName: "ARM-QA-Ai"
+  kubernetesServiceConnectionNameApi: CandidatePortal-QA2-aks-cluster-ai-qa-candidateportal-1762491798726
+  containerRegistryServiceConnection: acr-$(env)-Ai
+  appInsightsName: $(appName)-appinsights-$(env)
+  appInsightsResourceGroupName: centria-ai-$(env)-rg
+
+  #docker
+  containerRegistry: centriaacrai$(env)
+
+  #keyVault
+  keyVaultName: key-vault-ai-$(env)
+  keyVaultResourceGroupName: centria-ai-$(env)-rg
+  keyVaultTenantId: 1cde4cd1-e5ba-4934-9c27-8751ec550d76
+  appInsightsInstrumentationKeyName: $(appName)-appinsights-key
+
+  #terraform state
+  stateResourceGroup: centria-ai-$(env)-rg
+  stateStorageName: terrafomstatestgai$(env)
+  stateStorageContainerName: $(appName)
+
+  #environment
+  kubernetesEnvironment: CandidatePortal-QA2

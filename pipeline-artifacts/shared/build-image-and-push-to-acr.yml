@@ -1,0 +1,38 @@
+stages:
+  - stage: BuildContainerAndDeployToAcr
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: BuildContainerAndPushToAcr
+        displayName: "Build Container and Push to ACR"
+        steps:
+          - task: AzureKeyVault@2
+            displayName: "Pull Key Vault Secrets"
+            inputs:
+              azureSubscription: $(azureServiceConnectionName)
+              KeyVaultName: $(keyVaultName)
+              SecretsFilter: "*"
+              RunAsPreJob: true
+          
+          - task: DockerInstaller@0
+            displayName: "Install Docker"
+          
+          - task: Docker@2
+            displayName: "Build Candidate Portal Container Image"
+            inputs:
+              containerRegistry: $(containerRegistryServiceConnection)
+              repository: $(candidatePortalImageName)
+              command: build
+              Dockerfile: container-spec/Dockerfile
+              buildContext: "."
+              tags: |
+                $(packageVersionNumber)
+          
+          - task: Docker@2
+            displayName: "Push Candidate Portal Image to Registry"
+            inputs:
+              containerRegistry: $(containerRegistryServiceConnection)
+              repository: $(candidatePortalImageName)
+              command: push
+              tags: |
+                $(packageVersionNumber)

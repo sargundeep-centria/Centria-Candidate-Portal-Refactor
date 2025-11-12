@@ -1,0 +1,107 @@
+stages:
+  - stage: DeployInfrastructureAzure
+    pool:
+      vmImage: ubuntu-latest
+    jobs:
+      - job: RunTerraformIAC
+        steps:
+          - task: replacetokens@6
+            displayName: "Replace tokens in **/variables.tf and main.tf"
+            inputs:
+              targetFiles: "**/*.tf"
+              encoding: "auto"
+              tokenPattern: "default"
+              writeBOM: true
+              actionOnMissing: "warn"
+              keepToken: false
+              actionOnNoFiles: "continue"
+              enableTransforms: false
+              useLegacyPattern: false
+              enableTelemetry: false
+          - task: PowerShell@2
+            displayName: "Get Public IP of Hosted Agent and Add to Storage Firewall"
+            inputs:
+              targetType: "inline"
+              pwsh: true
+              script: |
+                $agentIp = Invoke-RestMethod -Uri "https://api.ipify.org"
+                Write-Host "Agent Public IP: $agentIp"
+                Write-Host "##vso[task.setvariable variable=agentIp]$agentIp"
+          - task: AzureCLI@2
+            displayName: "Add Agent IP to Storage Firewall"
+            inputs:
+              azureSubscription: "$(azureServiceConnectionName)"
+              scriptType: "pscore"
+              scriptLocation: "inlineScript"
+              inlineScript: |
+                $ip = "$(agentIp)"
+                az storage account network-rule add `
+                  --resource-group $(stateResourceGroup) `
+                  --account-name $(stateStorageName) `
+                  --ip-address $ip
+          - task: PowerShell@2
+            displayName: "Wait for firewall propagation"
+            inputs:
+              targetType: "inline"
+              script: Start-Sleep -Seconds 60
+          - task: TerraformInstaller@1
+            displayName: "Terraform: install"
+            inputs:
+              terraformVersion: "latest"
+          - task: TerraformTaskV4@4
+            inputs:
+              provider: "azurerm"
+              command: "init"
+              workingDirectory: $(Agent.BuildDirectory)/s/Infrastructure
+              backendServiceArm: $(azureServiceConnectionName)
+              backendAzureRmResourceGroupName: $(stateResourceGroup)
+              backendAzureRmStorageAccountName: $(stateStorageName)
+              backendAzureRmContainerName: $(stateStorageContainerName)
+              backendAzureRmKey: terraform.tfstate
+          - task: TerraformTaskV4@4
+            displayName: "Terraform: validate"
+            inputs:
+              provider: "azurerm"
+              command: "validate"
+              workingDirectory: "$(Agent.BuildDirectory)/s/Infrastructure"
+          - task: TerraformTaskV4@4
+            displayName: "Terraform: plan"
+            inputs:
+              provider: "azurerm"
+              command: "plan"
+              workingDirectory: "$(Agent.BuildDirectory)/s/Infrastructure"
+              commandOptions: "-out=tfplan"
+              environmentServiceNameAzureRM: "$(azureServiceConnectionName)"
+          - task: CmdLine@2
+            displayName: "Terraform: graph"
+            inputs:
+              workingDirectory: $(Agent.BuildDirectory)/s/Infrastructure
+              environmentServiceNameAzureRM: $(azureServiceConnectionName)
+              script: terraform graph > terraform_graph.dot
+          - task: PublishBuildArtifacts@1
+            displayName: "Terraform: publish artifacts"
+            inputs:
+              PathtoPublish: $(Agent.BuildDirectory)/s/Infrastructure/terraform_graph.dot
+              ArtifactName: terraform_graph
+              publishLocation: Container
+          - task: TerraformTaskV4@4
+            displayName: "Terraform: apply"
+            inputs:
+              provider: "azurerm"
+              command: "apply"
+              workingDirectory: "$(Agent.BuildDirectory)/s/Infrastructure"
+              commandOptions: "-auto-approve"
+              environmentServiceNameAzureRM: "$(azureServiceConnectionName)"
+          - task: AzureCLI@2
+            condition: always()
+            displayName: "Remove Agent IP from Storage Firewall"
+            inputs:
+              azureSubscription: "$(azureServiceConnectionName)"
+              scriptType: "pscore"
+              scriptLocation: "inlineScript"
+              inlineScript: |
+                $ip = "$(agentIp)"
+                az storage account network-rule remove `
+                  --resource-group $(stateResourceGroup) `
+                  --account-name $(stateStorageName) `
+                  --ip-address $ip

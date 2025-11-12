@@ -1,0 +1,9 @@
+trigger:
+  - qa_deploy
+
+variables:
+  - template: ..\variables\shared.yml
+  - template: ..\variables\qa.yml
+
+stages:
+  - template: ..\stages\azure-pipeline-stages-qa.yml

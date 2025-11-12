@@ -1,0 +1,60 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: candidateportal-deployment
+  namespace: "#{candidatePortalNamespace}#"
+  labels:
+    app: candidateportal-deployment
+spec:
+  selector:
+    matchLabels:
+      app: candidateportal
+  template:
+    metadata:
+      labels:
+        app: candidateportal
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+      automountServiceAccountToken: false
+      containers:
+        - image: #{containerRegistry}#.azurecr.io/#{candidatePortalImageName}#:#{packageVersionNumber}#
+          name: candidateportal
+          securityContext:
+            readOnlyRootFilesystem: true
+            privileged: false
+            allowPrivilegeEscalation: false
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: log-volume
+              mountPath: "/var/tmp/"
+            - name: nginx-confd-volume
+              mountPath: "/etc/nginx/conf.d"
+      volumes:
+        - name: log-volume
+          emptyDir: {}
+        - name: nginx-confd-volume
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: candidateportal-internal-service
+  labels:
+    app: candidateportal-internal-service
+  annotations:
+    service.beta.kubernetes.io/azure-load-balancer-internal: "true"
+spec:
+  type: LoadBalancer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 80
+      targetPort: 8080
+  selector:
+    app: candidateportal
+---
+

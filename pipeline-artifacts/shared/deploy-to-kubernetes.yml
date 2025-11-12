@@ -1,0 +1,81 @@
+stages:
+  - stage: DeployToKubernetes
+    jobs:
+      - job: Replacetokens
+        displayName: "Replace tokens"
+        steps:
+          - task: replacetokens@6
+            displayName: "Replace tokens in **/yml files"
+            inputs:
+              targetFiles: "**/kube-deployments/general/*.yml"
+              encoding: "auto"
+              tokenPattern: "default"
+              writeBOM: true
+              actionOnMissing: "warn"
+              keepToken: false
+              actionOnNoFiles: "continue"
+              enableTransforms: false
+              useLegacyPattern: false
+              enableTelemetry: false
+          - task: replacetokens@6
+            displayName: "Replace tokens in **/yml files"
+            inputs:
+              targetFiles: "**/kube-deployments/init/*.yml"
+              encoding: "auto"
+              tokenPattern: "default"
+              writeBOM: true
+              actionOnMissing: "warn"
+              keepToken: false
+              actionOnNoFiles: "continue"
+              enableTransforms: false
+              useLegacyPattern: false
+              enableTelemetry: false
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: "$(Pipeline.Workspace)/s/kube-deployments/init"
+              artifact: "kubemanifestsinit"
+              publishLocation: "pipeline"
+          - task: PublishPipelineArtifact@1
+            inputs:
+              targetPath: "$(Pipeline.Workspace)/s/kube-deployments/general"
+              artifact: "kubemanifests"
+              publishLocation: "pipeline"
+      - deployment: DeployInitObjects
+        dependsOn: Replacetokens
+        environment: $(kubernetesEnvironment)
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadPipelineArtifact@2
+                  inputs:
+                    buildType: "current"
+                    artifactName: "kubemanifestsinit"
+                    targetPath: "$(Pipeline.Workspace)/kubemanifestsinit"
+                - task: KubernetesManifest@1
+                  displayName: create namespace in aks
+                  inputs:
+                    action: "deploy"
+                    kubernetesServiceConnection: $(kubernetesServiceConnectionNameApi)
+                    manifests: |
+                      $(Pipeline.Workspace)/kubemanifestsinit/namespace.yml
+      - deployment: DeployWebAppToKubernetes
+        dependsOn: DeployInitObjects
+        environment: $(kubernetesEnvironment)
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: DownloadPipelineArtifact@2
+                  inputs:
+                    buildType: "current"
+                    artifactName: "kubemanifests"
+                    targetPath: "$(Pipeline.Workspace)/kubemanifests"
+                - task: KubernetesManifest@1
+                  displayName: deploy $(appName) to aks
+                  inputs:
+                    action: deploy
+                    kubernetesServiceConnection: $(kubernetesServiceConnectionNameApi)
+                    namespace: $(candidatePortalNamespace)
+                    manifests: |
+                      $(Pipeline.Workspace)/kubemanifests/candidateportal.yml

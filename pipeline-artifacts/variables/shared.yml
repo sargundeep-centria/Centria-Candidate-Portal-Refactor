@@ -1,0 +1,30 @@
+variables:
+  endpoints.backendApiUrl: "$(candidatePortalBackendApiUrl)"
+  endpoints.apiPathSuffix: "$(candidatePortalApiPathSuffix)"
+
+  appInsights.instrumentationKey: "$(candidateportal-appinsights-key)"
+
+  #global
+  appName: "candidateportal"
+  majorVersion: "1"
+  minorVersion: "0"
+  releaseVersion: "1"
+  patch: $[counter(variables['releaseVersion'], 1)]
+  packageVersionNumber: "$(majorVersion).$(minorVersion).$(releaseVersion).$(patch)"
+
+  #app runtime
+  nodeVersion: "20.x"
+
+  #docker
+  candidatePortalNamespace: $(appName)
+  candidatePortalImageName: centria.candidate.portal
+
+  #azure webapp
+  appRegion: "North Central US"
+
+  #snyk security scan
+
+  #SonarCloud
+  organization: centriahealthcare
+  projectKey: centriahealthcare_Centria.AI.Candidate.Portal
+  projectname: Centria.AI.Candidate.Portal
