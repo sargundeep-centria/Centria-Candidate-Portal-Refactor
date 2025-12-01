@@ -1,37 +1,32 @@
-<h1 align="center">New React App</h1>
+<h1 align="center">Centria AI Candidate Portal</h1>
 
-# Usage
-
-Then, based on your package manager:
-
-## pnpm (recommended)
+## 📦 Installation
 
 ```sh
 pnpm install
 ```
 
+## 🚀 Development
+
 ```sh
 pnpm dev
+# or
+pnpm start
 ```
 
-## npm
+Opens at http://localhost:3002
+
+## 🏗️ Build
 
 ```sh
-npm install
+pnpm build
 ```
 
-```sh
-npm run dev
-```
-
-## yarn
+## 🧪 Testing
 
 ```sh
-yarn
-```
-
-```sh
-yarn dev
+pnpm test
+pnpm test:coverage
 ```
 
 <br />
@@ -73,39 +68,19 @@ In the project directory, you can run:
 
 ## ⚡️ start
 
-```
+```sh
 pnpm start
 ```
 
-```
-npm start
-```
-
-or
-
-```
-yarn start
-```
-
 Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+Open [http://localhost:3002](http://localhost:3002) to view it in the browser.
 
 <br />
 
 ## 🧪 test
 
-```
+```sh
 pnpm test
-```
-
-```
-npm test
-```
-
-or
-
-```
-yarn test
 ```
 
 Launches the test runner in the interactive watch mode.
@@ -114,18 +89,8 @@ Launches the test runner in the interactive watch mode.
 
 ## 🦾 build
 
-```
+```sh
 pnpm build
-```
-
-```
-npm build
-```
-
-or
-
-```
-yarn build
 ```
 
 Builds the app for production to the `build` folder.\
@@ -137,18 +102,8 @@ The build is minified and the filenames include the hashes.
 
 ## 🧶 lint
 
-```
+```sh
 pnpm lint
-```
-
-```
-npm lint
-```
-
-or
-
-```
-yarn lint
 ```
 
 Creates a `.eslintcache` file in which ESLint cache is stored. Running this command can dramatically improve ESLint's running time by ensuring that only changed files are linted.
@@ -157,66 +112,72 @@ Creates a `.eslintcache` file in which ESLint cache is stored. Running this comm
 
 ## 🎯 format
 
-```
+```sh
 pnpm format
-```
-
-```
-npm format
-```
-
-or
-
-```
-yarn format
 ```
 
 Checks if your files are formatted. This command will output a human-friendly message and a list of unformatted files, if any.
 
 <br />
 
-# 🧬 Project structure
 
-This is the structure of the files in the project:
+# 🧬 Clean Architecture Project Structure
+
+This project uses a highly segregated clean architecture for React, TypeScript, and Material UI. All layers are separated for maintainability and scalability.
 
 ```sh
-    │
-    ├── public                  # public files (favicon, .htaccess, manifest, ...)
-    ├── src                     # source files
-    │   ├── __tests__           # all test files
-    │   ├── components
-    │   ├── pages
-    │   ├── resources           # images, constants and other static resources
-    │   ├── store               # Redux store
-    │   │   ├── actions         # store's actions
-    │   │   └── reducers        # store's reducers
-    │   ├── styles
-    │   ├── types               # data interfaces
-    │   ├── utility             # utilities functions and custom components
-    │   ├── App.tsx
-    │   ├── index.tsx
-    │   ├── RootComponent.tsx   # React component with all the routes
-    │   ├── serviceWorker.ts
-    │   ├── setupTests.ts
-    │   └── vite-env.d.ts
-    ├── .env
-    ├── .eslintignore
-    ├── .eslintrc.js
-    ├── .gitignore
-    ├── .prettierrc
-    ├── index.html
-    ├── jest.config.cjs
-    ├── package.json
-    ├── README.md
-    ├── tsconfig.json
-    └── vite.config.json
+src/
+    presentation/                # UI Layer
+        components/                # Reusable Material UI components
+        pages/                     # Route-level components (e.g., Login)
+        styles/                    # CSS/SCSS, theme, variables
+        hooks/                     # Custom React hooks for UI logic
+        assets/                    # Images, fonts, icons
+    application/                 # Application Layer
+        store/                     # State management (Redux, Zustand, etc.)
+        services/                  # Application services (orchestrate domain/infrastructure)
+        routes/                    # Route definitions
+    domain/                      # Domain Layer
+        models/                    # Domain entities, TypeScript types/interfaces
+        usecases/                  # Business use cases (pure functions/classes)
+        validators/                # Domain validation logic
+    infrastructure/              # Infrastructure Layer
+        api/                       # API clients, Axios/fetch wrappers
+        repositories/              # Data repositories (CRUD logic, connect domain to API)
+        config/                    # Environment/configuration files
+    shared/                      # Shared code/utilities
+        utils/                     # Utility functions
+        types/                     # Shared types/interfaces
+    App.tsx                      # Root component
+    main.tsx                     # App entry point
 ```
+
+## Path Aliases
+
+Import from any layer using short aliases (see `tsconfig.json` and `vite.config.ts`):
+
+```ts
+import Button from '@presentation/components/Button';
+import { applyForJob } from '@domain/usecases/applyForJob';
+import { fetchCandidate } from '@infrastructure/api/candidateApi';
+import { formatDate } from '@shared/utils/date';
+```
+
+---
+
+# 🤖 Magic Prompt for Copilot
+
+Use this prompt to instruct Copilot to generate code in a clean architecture way:
+
+> Generate a React TypeScript project structure using Material UI, strictly following clean architecture with segregated layers: presentation (UI), application (state/services/routes), domain (models/usecases/validators), infrastructure (api/repositories/config), and shared (utils/types). Include example files for each folder and explain the purpose of each layer and folder.
 
 # 📖 Learn More
 
 You can learn more in the [Vite documentation](https://vitejs.dev/guide/).
 
 To learn React, check out the [React documentation](https://reactjs.org/).
+
+---
 
 #
 

@@ -3,7 +3,7 @@
  */
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
-import HomePage from '../../pages/HomePage'
+import HomePage from '../../pages/Home/HomePage'
 
 test('renders hello world message', () => {
     render(<HomePage />)

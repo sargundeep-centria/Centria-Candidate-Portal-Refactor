@@ -6,6 +6,10 @@
         "name": "Centria Autism"
     },
     "dependencies": {
+        "@emotion/react": "^11.14.0",
+        "@emotion/styled": "^11.14.1",
+        "@mui/icons-material": "^7.3.5",
+        "@mui/material": "^7.3.5",
         "@reduxjs/toolkit": "^2.5.0",
         "@testing-library/jest-dom": "^6.6.3",
         "@testing-library/react": "^16.1.0",
@@ -24,7 +28,7 @@
         "dev": "vite --port 3002 --open",
         "build": "vite build",
         "build:qa": "vite build --mode qa",
-        "build:uat": "vite build --mode uat", 
+        "build:uat": "vite build --mode uat",
         "build:production": "vite build --mode production",
         "serve": "vite preview --open",
         "test": "jest",
