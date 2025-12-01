@@ -1,0 +1,51 @@
+export const navbarStyles = {
+  container: {
+    backgroundColor: 'var(--color-white-w50)',
+    boxShadow: '0px 2px 4px 0px rgba(148, 148, 148, 0.25)',
+    height: '80px',
+    overflow: 'hidden',
+  },
+  toolbar: {
+    height: '100%',
+    padding: '23px 60px',
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: '80px',
+  },
+  logoContainer: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '10px',
+    height: '75px',
+    width: '160px',
+    flexShrink: 0,
+    position: 'relative' as const,
+  },
+  logo: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'contain' as const,
+    objectPosition: '50% 50%' as const,
+    maxWidth: 'none',
+    pointerEvents: 'none' as const,
+  },
+  actions: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: '5px',
+    flexShrink: 0,
+  },
+  menuButton: {
+    width: '34px',
+    height: '34px',
+    padding: 0,
+    flexShrink: 0,
+    position: 'relative' as const,
+  },
+  menuIcon: {
+    color: 'var(--color-primary-p300)',
+    fontSize: '20px',
+  },
+};

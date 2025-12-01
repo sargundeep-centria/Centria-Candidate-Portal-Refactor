@@ -8,7 +8,7 @@ Object.assign(global, { TextDecoder, TextEncoder })
 
 import '@testing-library/jest-dom'
 import { BrowserRouter as Router } from 'react-router'
-import NotFoundPage from '../../pages/NotFoundPage'
+import NotFoundPage from '../../pages/NotFound/NotFoundPage'
 
 test('renders error message', () => {
     render(

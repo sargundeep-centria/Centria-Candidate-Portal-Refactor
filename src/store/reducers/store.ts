@@ -3,16 +3,20 @@ import { persistStore, persistReducer, FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, 
 import storage from 'redux-persist/lib/storage' // defaults to localStorage
 import data from './data'
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux'
+import authReducer from '../slices/authSlice'
+import uiReducer from '../slices/uiSlice'
 
 const rootReducer = combineReducers({
-    data
+    data,
+    auth: authReducer,
+    ui: uiReducer,
 })
 
 const persistedReducer = persistReducer(
     {
         key: 'root',
         storage,
-        whitelist: ['data']
+        whitelist: ['data', 'auth', 'ui']
     },
     rootReducer
 )

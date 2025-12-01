@@ -1,0 +1,98 @@
+export const sidebarStyles = {
+  sidebar: {
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
+    padding: '16px',
+    width: '400px',
+    display: 'flex',
+    flexDirection: 'column' as const,
+    gap: '12px',
+    overflow: 'hidden',
+    flexShrink: 0,
+    transition: 'width 0.3s ease, opacity 0.3s ease',
+    '@media (max-width: 1024px)': {
+      display: 'none',
+    },
+  },
+  sidebarClosed: {
+    width: '0px',
+    padding: '0px',
+    opacity: 0,
+    overflow: 'hidden',
+  },
+  sidebarTopBar: {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+    gap: '10px',
+    paddingBottom: '8px',
+    width: '100%',
+  },
+  closeIcon: {
+    width: '24px',
+    height: '24px',
+    cursor: 'pointer',
+    transition: 'opacity 0.3s ease',
+    objectFit: 'contain' as const,
+    display: 'block',
+    '&:hover': {
+      opacity: 0.7,
+    },
+  },
+  sidebarItem: {
+    display: 'flex',
+    gap: '8px',
+    alignItems: 'center',
+    borderRadius: '4px',
+    width: '100%',
+    cursor: 'pointer',
+    padding: '6px',
+    transition: 'background-color 0.2s ease',
+    '&:hover': {
+      backgroundColor: 'rgba(0, 87, 184, 0.04)',
+    },
+  },
+  sidebarIcon: {
+    width: '24px',
+    height: '24px',
+    color: '#2b3b4d',
+    flexShrink: 0,
+  },
+  stepIcon: {
+    width: '24px',
+    height: '24px',
+  },
+  sidebarLabel: {
+    fontFamily: "'Mulish', sans-serif",
+    fontWeight: 600,
+    fontSize: '16px',
+    color: '#2b3b4d',
+    lineHeight: 1.2,
+    flex: '1 0 0',
+  },
+  statusChip: {
+    borderRadius: '20px',
+    padding: '4px 8px',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusChipInProgress: {
+    backgroundColor: '#f3e7d3',
+  },
+  statusChipCompleted: {
+    backgroundColor: '#c1ebc8',
+  },
+  statusChipText: {
+    fontFamily: "'Mulish', sans-serif",
+    fontWeight: 500,
+    fontSize: '12px',
+    color: '#000000',
+    lineHeight: 'normal',
+  },
+  divider: {
+    height: '0px',
+    borderTop: '1px solid #e0e0e0',
+    margin: '6px 0',
+  },
+};

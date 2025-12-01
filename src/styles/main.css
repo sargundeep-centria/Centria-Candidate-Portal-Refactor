@@ -32,3 +32,14 @@ body {
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
+
+/* Gradient text utility class for browser compatibility */
+.gradient-text {
+  background: linear-gradient(90deg, var(--color-gradient-from) 36.376%, var(--color-gradient-to) 62.781%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  -moz-background-clip: text;
+  -moz-text-fill-color: transparent;
+  background-clip: text;
+  display: inline-block;
+}
