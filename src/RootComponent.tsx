@@ -1,6 +1,7 @@
 import React, { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Route, Routes, useParams, useSearchParams } from 'react-router'
 import { NavigationProvider, useNavigation } from './context/NavigationContext'
+import Onboarding from './pages/Onboarding'
 import { ROUTES } from './resources/routes-constants'
 import './styles/main.css'
 
@@ -69,6 +70,7 @@ const RootComponent: React.FC = () => {
                 <Routes>
                     <Route path="/application/:applicationId" element={<CandidatePortal />} />
                     <Route path="/" element={<CandidatePortal />} />
+                    <Route path={ROUTES.ONBOARDING_ROUTE} element={<Onboarding />} />
                     <Route path="*" element={<NotFoundPage />} />
                 </Routes>
             </Suspense>

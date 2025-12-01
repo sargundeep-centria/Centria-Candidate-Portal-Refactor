@@ -9,6 +9,7 @@ export const ROUTES = {
     CERTIFICATIONS_DOCUMENTATION: 'certifications-documentation',
     SUBMISSION_SUCCESS: 'submission-success',
     NOT_FOUND: 'not-found',
+    ONBOARDING_ROUTE: '/onboarding',
 } as const;
 
 // Type for route values
