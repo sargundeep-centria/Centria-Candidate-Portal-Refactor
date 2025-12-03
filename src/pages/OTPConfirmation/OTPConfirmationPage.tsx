@@ -49,13 +49,23 @@ const OTPConfirmationPage: React.FC<OTPConfirmationPageProps> = ({
   // Mask the phone number to show only last 4 digits
   const maskedPhoneNumber = maskPhoneNumber(phoneNumber);
   
-  // Clear error on mount
+  // Clear error on mount and unmount
   useEffect(() => {
     dispatch(clearError());
+    
+    // Cleanup: clear error when component unmounts
+    return () => {
+      dispatch(clearError());
+    };
   }, [dispatch]);
 
   const handleChange = (index: number, value: string) => {
     if (!/^\d*$/.test(value)) return; // Only allow digits
+
+    // Clear error when user starts typing
+    if (error) {
+      dispatch(clearError());
+    }
 
     const newOtp = [...otp];
     newOtp[index] = value.slice(-1); // Only take the last character
@@ -64,6 +74,28 @@ const OTPConfirmationPage: React.FC<OTPConfirmationPageProps> = ({
     // Auto-focus next input
     if (value && index < 3) {
       inputRefs.current[index + 1]?.focus();
+    }
+
+    if (value && index === 3) {
+      const otpString = newOtp.join('');
+      if (otpString.length === 4 && otpId && applicationId) {
+        setTimeout(async () => {
+          const result = await dispatch(verifyOTPThunk({
+            otpId,
+            otp: otpString,
+            applicationId,
+          }));
+          
+          if (verifyOTPThunk.fulfilled.match(result)) {
+            onContinue?.(otpString);
+            navigateTo(ROUTES.WELCOME);
+          } else {
+            // Error: Stay on page, clear inputs, show error
+            setOtp(['', '', '', '']);
+            inputRefs.current[0]?.focus();
+          }
+        }, 100);
+      }
     }
   };
 
@@ -93,24 +125,39 @@ const OTPConfirmationPage: React.FC<OTPConfirmationPageProps> = ({
     } else {
       inputRefs.current[3]?.focus();
     }
+
+    const otpString = newOtp.join('');
+    if (otpString.length === 4 && otpId && applicationId) {
+      setTimeout(async () => {
+        const result = await dispatch(verifyOTPThunk({
+          otpId,
+          otp: otpString,
+          applicationId,
+        }));
+        
+        if (verifyOTPThunk.fulfilled.match(result)) {
+          onContinue?.(otpString);
+          navigateTo(ROUTES.WELCOME);
+        } else {
+          // Error: Stay on page, clear inputs, show error
+          setOtp(['', '', '', '']);
+          inputRefs.current[0]?.focus();
+        }
+      }, 100);
+    }
   };
 
   const handleContinue = async () => {
     const otpString = otp.join('');
     if (otpString.length === 4 && otpId && applicationId) {
-      // Dispatch verifyOTP action
       const result = await dispatch(verifyOTPThunk({
         otpId,
         otp: otpString,
-        phoneNumber: applicationId, // Use applicationId for API call
-        candidateId: applicationId, // Use applicationId for candidate ID
+        applicationId,
       }));
       
       if (verifyOTPThunk.fulfilled.match(result)) {
-        // Call optional callback
         onContinue?.(otpString);
-        
-        // Navigate to welcome screen
         navigateTo(ROUTES.WELCOME);
       }
     }
@@ -118,6 +165,9 @@ const OTPConfirmationPage: React.FC<OTPConfirmationPageProps> = ({
 
   const handleResendCode = async () => {
     if (applicationId) {
+      // Clear error before resending
+      dispatch(clearError());
+      
       // Clear OTP inputs
       setOtp(['', '', '', '']);
       inputRefs.current[0]?.focus();

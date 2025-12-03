@@ -84,7 +84,6 @@ export const useForm = <T extends Record<string, any>>({
         await onSubmit(formData);
         return true;
       } catch (error) {
-        console.error('Form submission error:', error);
         return false;
       } finally {
         setIsSubmitting(false);

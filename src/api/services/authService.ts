@@ -8,10 +8,6 @@ import type {
 } from '../types';
 
 export const authService = {
-  /**
-   * Send OTP to phone number
-   * POST /candidate/v1/otp/send/candidate/{phoneNumber}
-   */
   sendOTP: async (request: SendOTPRequest): Promise<SendOTPResponse> => {
     try {
       const applicationId = request.applicationId || request.candidateId;
@@ -19,15 +15,15 @@ export const authService = {
         throw new Error('Application ID is required');
       }
       
-      // Send OTP using the real API endpoint
       const response = await axiosClient.post(`/candidate/v1/otp/send/application/${applicationId}`);
 
-      // Parse real API response: { otpIdentifier, toNumber }
       return {
         success: true,
         message: 'OTP sent successfully',
         otpId: response.data.otpIdentifier,
         phoneNumber: response.data.toNumber,
+        candidateId: response.data.candidateId,
+        applicationId: response.data.applicationId,
       };
     } catch (error: any) {
       const errorMessage = error.response?.data?.message || error.message || 'Failed to send OTP';
@@ -36,6 +32,8 @@ export const authService = {
         message: errorMessage,
         otpId: '',
         phoneNumber: '',
+        candidateId: null,
+        applicationId: '',
       };
     }
   },
@@ -47,31 +45,19 @@ export const authService = {
    */
   verifyOTP: async (request: VerifyOTPRequest): Promise<VerifyOTPResponse> => {
     try {
-      // Validate OTP using the real API endpoint
       const response = await axiosClient.post(`/candidate/v1/otp/${request.otpId}/validate`, {
         otp: request.otp,
       });
 
-      // Check if OTP is valid
       if (!response.data.isValid) {
         throw new Error('Invalid OTP code');
       }
 
-      if (!request.candidateId) {
-        throw new Error('Candidate ID is required');
-      }
-
-      // Extract access token from response
       const accessToken = response.data.accessToken;
-
-      // Extract login details from response
       const loginDetails = response.data.loginDetails;
 
-      // Store access token (will be used as Bearer token in subsequent calls) and candidate ID
       localStorage.setItem('authToken', accessToken);
-      localStorage.setItem('candidateId', request.candidateId);
 
-      // Store first logged in time if available
       if (loginDetails?.FirstLoggedInTime) {
         localStorage.setItem('firstLoggedInTime', loginDetails.FirstLoggedInTime);
       }
@@ -80,10 +66,10 @@ export const authService = {
         success: true,
         message: 'OTP verified successfully',
         token: accessToken,
-        candidateId: request.candidateId,
+        candidateId: request.applicationId,
         candidateData: {
-          id: request.candidateId,
-          phoneNumber: request.phoneNumber,
+          id: request.applicationId,
+          phoneNumber: '',
         },
         loginDetails,
       };

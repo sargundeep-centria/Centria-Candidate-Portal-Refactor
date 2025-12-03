@@ -8,7 +8,6 @@ export const getData = createAsyncThunk<void, string, { dispatch: AppDispatch }>
         const data: any[] = await axios.get(`https://fakeurl.fake/${string}`).then((response) => response.data.results)
         dispatch(setContents(data))
     } catch (e) {
-        console.error(e)
         throw e
     }
 })

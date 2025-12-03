@@ -1,8 +1,10 @@
-import React, { lazy, Suspense } from 'react'
+import React, { lazy, Suspense, useEffect, useState, useTransition } from 'react'
 import { BrowserRouter as Router, Route, Routes, useParams, useSearchParams } from 'react-router'
 import { NavigationProvider, useNavigation } from './context/NavigationContext'
 import Onboarding from './pages/Onboarding'
 import { ROUTES } from './resources/routes-constants'
+import { useAppDispatch } from '@store/reducers/store'
+import { setGlobalLoading } from '@store/slices/uiSlice'
 import './styles/main.css'
 
 // Lazy load all pages for code splitting
@@ -32,9 +34,28 @@ const CandidatePortal: React.FC = () => {
 
 const CandidatePortalContent: React.FC = () => {
     const { currentPage } = useNavigation();
+    const dispatch = useAppDispatch();
+    const [displayPage, setDisplayPage] = useState(currentPage);
+    const [isPending, startTransition] = useTransition();
+
+    useEffect(() => {
+        if (currentPage !== displayPage) {
+            dispatch(setGlobalLoading(true));
+            
+            startTransition(() => {
+                setDisplayPage(currentPage);
+            });
+        }
+    }, [currentPage, displayPage, dispatch]);
+
+    useEffect(() => {
+        if (!isPending) {
+            dispatch(setGlobalLoading(false));
+        }
+    }, [isPending, dispatch]);
 
     const renderPage = () => {
-        switch (currentPage) {
+        switch (displayPage) {
             case ROUTES.LOGIN:
                 return <LoginPage />;
             case ROUTES.OTP_CONFIRMATION:
@@ -57,7 +78,7 @@ const CandidatePortalContent: React.FC = () => {
     };
 
     return (
-        <Suspense fallback={<div>Loading...</div>}>
+        <Suspense fallback={null}>
             {renderPage()}
         </Suspense>
     );
@@ -66,7 +87,7 @@ const CandidatePortalContent: React.FC = () => {
 const RootComponent: React.FC = () => {
     return (
         <Router>
-            <Suspense fallback={<div>Loading...</div>}>
+            <Suspense fallback={null}>
                 <Routes>
                     <Route path="/application/:applicationId" element={<CandidatePortal />} />
                     <Route path="/" element={<CandidatePortal />} />

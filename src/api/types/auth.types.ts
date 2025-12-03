@@ -7,15 +7,16 @@ export interface SendOTPRequest {
 export interface SendOTPResponse {
   success: boolean;
   message: string;
-  otpId: string; // This will be otpIdentifier from API
-  phoneNumber: string; // This will be toNumber from API
+  otpId: string;
+  phoneNumber: string;
+  candidateId: string | null;
+  applicationId: string;
 }
 
 export interface VerifyOTPRequest {
   otpId: string;
   otp: string;
-  phoneNumber: string;
-  candidateId: string;
+  applicationId: string;
 }
 
 export interface VerifyOTPResponse {

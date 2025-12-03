@@ -4,6 +4,7 @@ export const sidebarStyles = {
     borderRadius: '16px',
     padding: '16px',
     width: '400px',
+    height: '100%',
     display: 'flex',
     flexDirection: 'column' as const,
     gap: '12px',

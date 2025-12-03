@@ -1,14 +1,15 @@
 import React from 'react'
 import { Provider } from 'react-redux'
-import { PersistGate } from 'redux-persist/integration/react'
 import RootComponent from './RootComponent'
-import { persistor, store } from './store/reducers/store'
+import { store } from './store/reducers/store'
+import { PageLoader } from '@components/index'
 
 // Wrapper component to use Redux hook
 const AppContent: React.FC = () => {
     return (
         <>
             <RootComponent />
+            <PageLoader />
         </>
     );
 };
@@ -16,9 +17,7 @@ const AppContent: React.FC = () => {
 const App: React.FC = () => {
     return (
         <Provider store={store}>
-            <PersistGate loading={null} persistor={persistor}>
-                <AppContent />
-            </PersistGate>
+            <AppContent />
         </Provider>
     )
 }

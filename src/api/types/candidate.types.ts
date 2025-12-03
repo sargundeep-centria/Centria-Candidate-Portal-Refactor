@@ -1,6 +1,8 @@
 export interface UserInfo {
   userId: number;
   email: string;
+  firstName?: string;
+  lastName?: string;
   npi?: string;
 }
 
@@ -78,4 +80,19 @@ export interface APIError {
   message: string;
   statusCode: number;
   error?: string;
+}
+
+/**
+ * Response from GET /candidate/v1/candidate/{candidateId}/profile
+ */
+export interface CandidateDetailsResponse {
+  candidatePhoneNumber: string;
+  applicationId: string;
+  firstName: string;
+  lastName: string;
+  address: string;
+  city: string;
+  emailId: string;
+  availability: string;
+  willingToDriveInMiles: number;
 }

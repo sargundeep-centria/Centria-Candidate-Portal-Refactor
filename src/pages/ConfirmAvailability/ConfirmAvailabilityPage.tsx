@@ -1,16 +1,17 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Box, Typography } from '@shared/mui';
 import { useNavigation } from '../../context/NavigationContext';
 import { ROUTES } from '../../resources/routes-constants';
 import { styled } from '@mui/material/styles';
 import {
-  CheckCircleOutlined as CheckCircleIcon,
-  ChevronLeft as ChevronLeftIcon,
   ChevronRight as ChevronRightIcon,
   Check as CheckmarkIcon,
 } from '@shared/mui';
-import Navbar from '@components/Navbar';
-import WizardSidebar from '@components/WizardSidebar';
+import { Navbar, WizardSidebar, WizardNavigation, WizardProgressStepper } from '@components/index';
+import { useSectionCompletion } from '@hooks/index';
+import { useAppDispatch, useAppSelector, toggleSidebar, setCurrentStep } from '@store/index';
+import { updateAvailability } from '../../store/slices/candidateSlice';
+import { WizardSectionId } from '../../types/wizardSections';
 
 const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const TIME_SLOTS = [
@@ -36,17 +37,16 @@ import { confirmAvailabilityPageStyles } from './ConfirmAvailabilityPage.styles'
 
 const RootContainer = styled(Box)(() => confirmAvailabilityPageStyles.root);
 const PageContainer = styled(Box)(() => confirmAvailabilityPageStyles.pageContainer);
-const TopStepperContainer = styled(Box)(() => confirmAvailabilityPageStyles.topStepperContainer);
-const TopStepper = styled(Box)(() => confirmAvailabilityPageStyles.topStepper);
-const StepperContainer = styled(Box)(() => confirmAvailabilityPageStyles.stepperContainer);
-const StepperItem = styled(Box)(() => confirmAvailabilityPageStyles.stepperItem);
-const StyledCheckIcon = styled(CheckCircleIcon)(() => confirmAvailabilityPageStyles.checkIcon);
-const StepNumber = styled(Box)(() => confirmAvailabilityPageStyles.stepNumber);
-const StepNumberText = styled(Typography)(() => confirmAvailabilityPageStyles.stepNumberText);
-const StepLabel = styled(Typography)(() => confirmAvailabilityPageStyles.stepLabel);
-const StepDivider = styled(Box)(() => confirmAvailabilityPageStyles.stepDivider);
 const MainContainer = styled(Box)(() => confirmAvailabilityPageStyles.mainContainer);
-const ToggleButton = styled(Box)(() => confirmAvailabilityPageStyles.toggleButton);
+const SidebarGridItem = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
+  ...confirmAvailabilityPageStyles.sidebarGridItem,
+  ...(isOpen ? {} : confirmAvailabilityPageStyles.sidebarGridItemClosed),
+}));
+const ContentGridItem = styled(Box)(() => confirmAvailabilityPageStyles.contentGridItem);
+const ToggleButton = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
+  ...confirmAvailabilityPageStyles.toggleButton,
+  ...(isOpen ? confirmAvailabilityPageStyles.toggleButtonOpen : {}),
+}));
 const MainBoard = styled(Box)(() => confirmAvailabilityPageStyles.mainBoard);
 const BoardContainer = styled(Box)(() => confirmAvailabilityPageStyles.boardContainer);
 const TitleSection = styled(Box)(() => confirmAvailabilityPageStyles.titleSection);
@@ -68,17 +68,13 @@ const SlotCell = styled(Box)<{ selected: boolean }>(({ selected }) => ({
   ...confirmAvailabilityPageStyles.slotCell,
   ...(selected ? confirmAvailabilityPageStyles.slotCellSelected : {}),
 }));
-const BottomNav = styled(Box)(() => confirmAvailabilityPageStyles.bottomNav);
-const BackButton = styled(Box)(() => confirmAvailabilityPageStyles.backButton);
-const NextButton = styled(Box)(() => confirmAvailabilityPageStyles.nextButton);
-const ChevronIconStyled = styled(ChevronLeftIcon)(() => confirmAvailabilityPageStyles.chevronIcon);
-const ChevronRightIconStyled = styled(ChevronRightIcon)(() => confirmAvailabilityPageStyles.chevronIcon);
 const ChevronRightLargeIcon = styled(ChevronRightIcon)(() => confirmAvailabilityPageStyles.chevronRightLargeIcon);
 
 const ConfirmAvailabilityPage: React.FC<ConfirmAvailabilityPageProps> = ({ onNext }) => {
   const { navigateTo } = useNavigation();
-  
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const dispatch = useAppDispatch();
+  const isSidebarOpen = useAppSelector((state) => state.ui.sidebar.isOpen);
+  const { markComplete } = useSectionCompletion();
   
   // Initialize all slots as checked/available (true = available/checked, false = unavailable/unchecked)
   const [availability, setAvailability] = useState<boolean[][]>(() => {
@@ -93,8 +89,8 @@ const ConfirmAvailabilityPage: React.FC<ConfirmAvailabilityPageProps> = ({ onNex
     });
   };
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
+  const handleToggleSidebar = () => {
+    dispatch(toggleSidebar());
   };
 
   const handleBack = () => {
@@ -102,126 +98,113 @@ const ConfirmAvailabilityPage: React.FC<ConfirmAvailabilityPageProps> = ({ onNex
   };
 
   const handleNext = () => {
+    // Save availability to store
+    const preferredDays = availability.flatMap((timeRow, timeIndex) => 
+      timeRow.map((isAvailable, dayIndex) => 
+        isAvailable ? {
+          preferredDay: DAYS_OF_WEEK[dayIndex],
+          preferredFrom: TIME_SLOTS[timeIndex].start,
+          preferredTo: TIME_SLOTS[timeIndex].end,
+        } : null
+      ).filter(day => day !== null)
+    ).filter(day => day !== null);
+
+    dispatch(updateAvailability({
+      duration: 'Week',
+      totalTimeInHours: '0',
+      preferredDays: preferredDays as any,
+    }));
+    
+    markComplete(WizardSectionId.CONFIRM_AVAILABILITY);
+    
     // TODO: Add API call to save availability when candidateService is implemented
     if (onNext) {
       onNext();
-    } else {
-      navigateTo(ROUTES.CERTIFICATIONS_DOCUMENTATION);
     }
+    navigateTo(ROUTES.CERTIFICATIONS_DOCUMENTATION);
   };
 
-  const handleStepClick = (stepIndex: number) => {
-    console.log('Navigate to step:', stepIndex);
-  };
+  useEffect(() => {
+    dispatch(setCurrentStep(3));
+  }, [dispatch]);
 
   return (
     <RootContainer>
       <Navbar />
       
       <PageContainer>
-        <TopStepperContainer>
-          <TopStepper>
-            <StepperContainer>
-              <StepperItem onClick={() => handleStepClick(0)}>
-                <StyledCheckIcon />
-                <StepLabel>Your Profile</StepLabel>
-                <StepDivider />
-              </StepperItem>
-              
-              <StepperItem onClick={() => handleStepClick(1)}>
-                <StyledCheckIcon />
-                <StepLabel>Employment Preferences</StepLabel>
-                <StepDivider />
-              </StepperItem>
-              
-              <StepperItem onClick={() => handleStepClick(2)}>
-                <StyledCheckIcon />
-                <StepLabel>Confirm Availability</StepLabel>
-                <StepDivider />
-              </StepperItem>
-              
-              <StepperItem onClick={() => handleStepClick(3)}>
-                <StepNumber>
-                  <StepNumberText>4</StepNumberText>
-                </StepNumber>
-                <StepLabel>Certifications and Documentation</StepLabel>
-              </StepperItem>
-            </StepperContainer>
-          </TopStepper>
-        </TopStepperContainer>
+        <WizardProgressStepper />
 
         <MainContainer>
           {!isSidebarOpen && (
-            <ToggleButton onClick={toggleSidebar}>
+            <ToggleButton isOpen={isSidebarOpen} onClick={handleToggleSidebar}>
               <ChevronRightLargeIcon />
             </ToggleButton>
           )}
 
-          <WizardSidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} currentStep={2} />
+          <SidebarGridItem isOpen={isSidebarOpen}>
+            <WizardSidebar isOpen={isSidebarOpen} onToggle={handleToggleSidebar} />
+          </SidebarGridItem>
 
-          <MainBoard>
-            <BoardContainer>
-              <TitleSection>
-                <TitleContainer>
-                  <PageTitle>Confirm Availability</PageTitle>
-                  <StatusChipLarge>
-                    <StatusChipLargeText>In Progress</StatusChipLargeText>
-                  </StatusChipLarge>
-                </TitleContainer>
-              </TitleSection>
+          <ContentGridItem>
+            <MainBoard>
+              <BoardContainer>
+                <TitleSection>
+                  <TitleContainer>
+                    <PageTitle>Confirm Availability</PageTitle>
+                    <StatusChipLarge>
+                      <StatusChipLargeText>In Progress</StatusChipLargeText>
+                    </StatusChipLarge>
+                  </TitleContainer>
+                </TitleSection>
 
-              <ScrollContainer>
-                <InstructionText>
-                  Our schedules center around our clients and families. Please uncheck the dates/times in which you are <BoldText>unavailable to work.</BoldText>
-                </InstructionText>
+                <ScrollContainer>
+                  <InstructionText>
+                    Our schedules center around our clients and families. Please uncheck the dates/times in which you are <BoldText>unavailable to work.</BoldText>
+                  </InstructionText>
 
-                <ScheduleGrid>
-                  {/* Day headers */}
-                  <DayHeader>
-                    <DayHeaderLabel />
-                    {DAYS_OF_WEEK.map((day, index) => (
-                      <DayColumn key={index}>{day}</DayColumn>
-                    ))}
-                  </DayHeader>
-
-                  {/* Time slots */}
-                  {TIME_SLOTS.map((timeSlot, timeIndex) => (
-                    <TimeRow key={timeIndex}>
-                      <TimeCell>
-                        <TimeLabel>
-                          {timeSlot.start}
-                          <br />
-                          {timeSlot.end}
-                        </TimeLabel>
-                      </TimeCell>
-                      {DAYS_OF_WEEK.map((_, dayIndex) => (
-                        <SlotCell
-                          key={`${timeIndex}-${dayIndex}`}
-                          selected={availability[timeIndex][dayIndex]}
-                          onClick={() => toggleSlot(timeIndex, dayIndex)}
-                        >
-                          {availability[timeIndex][dayIndex] && (
-                            <CheckmarkIcon sx={confirmAvailabilityPageStyles.checkIconSize} />
-                          )}
-                        </SlotCell>
+                  <ScheduleGrid>
+                    {/* Day headers */}
+                    <DayHeader>
+                      <DayHeaderLabel />
+                      {DAYS_OF_WEEK.map((day, index) => (
+                        <DayColumn key={index}>{day}</DayColumn>
                       ))}
-                    </TimeRow>
-                  ))}
-                </ScheduleGrid>
-              </ScrollContainer>
-            </BoardContainer>
+                    </DayHeader>
 
-            <BottomNav>
-              <BackButton onClick={handleBack}>
-                <ChevronIconStyled />
-                Back
-              </BackButton>
-              <NextButton onClick={handleNext}>
-                Save & Proceed
-                <ChevronRightIconStyled />
-              </NextButton>
-            </BottomNav>
-          </MainBoard>
+                    {/* Time slots */}
+                    {TIME_SLOTS.map((timeSlot, timeIndex) => (
+                      <TimeRow key={timeIndex}>
+                        <TimeCell>
+                          <TimeLabel>
+                            {timeSlot.start}
+                            <br />
+                            {timeSlot.end}
+                          </TimeLabel>
+                        </TimeCell>
+                        {DAYS_OF_WEEK.map((_, dayIndex) => (
+                          <SlotCell
+                            key={`${timeIndex}-${dayIndex}`}
+                            selected={availability[timeIndex][dayIndex]}
+                            onClick={() => toggleSlot(timeIndex, dayIndex)}
+                          >
+                            {availability[timeIndex][dayIndex] && (
+                              <CheckmarkIcon sx={confirmAvailabilityPageStyles.checkIconSize} />
+                            )}
+                          </SlotCell>
+                        ))}
+                      </TimeRow>
+                    ))}
+                  </ScheduleGrid>
+                </ScrollContainer>
+              </BoardContainer>
+
+              <WizardNavigation
+                onBack={handleBack}
+                onNext={handleNext}
+              />
+            </MainBoard>
+          </ContentGridItem>
         </MainContainer>
       </PageContainer>
     </RootContainer>

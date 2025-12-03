@@ -1,26 +1,30 @@
-import React, { useState } from 'react';
-import { Box, Typography, Button as MuiButton, ChevronRight, ChevronRightOutlined, CheckCircle } from '@shared/mui';
+import React, { useState, useEffect } from 'react';
+import { Box, Typography, ChevronRightOutlined } from '@shared/mui';
 import { styled } from '@mui/material/styles';
 import { useNavigation } from '../../context/NavigationContext';
 import { ROUTES } from '../../resources/routes-constants';
-import { Navbar, InputField, WizardSidebar } from '@components/index';
-import { useForm } from '@hooks/useForm';
+import { Navbar, InputField, WizardSidebar, WizardNavigation, WizardProgressStepper } from '@components/index';
+import { useForm, useSectionCompletion } from '@hooks/index';
 import { validators } from '@utils/validators';
 import { PersonalDetailsPageProps, PersonalDetailsData } from './PersonalDetailsPage.types';
 import { personalDetailsPageStyles } from './PersonalDetailsPage.styles';
+import { useAppDispatch, useAppSelector, toggleSidebar, setCurrentStep } from '@store/index';
+import { updateUserInfo, updateContactDetails } from '../../store/slices/candidateSlice';
+import { formatPhoneNumber } from '../../utility/functions';
+import { WizardSectionId } from '../../types/wizardSections';
 
 const RootContainer = styled(Box)(() => personalDetailsPageStyles.root);
 const PageContainer = styled(Box)(() => personalDetailsPageStyles.pageContainer);
-const TopStepper = styled(Box)(() => personalDetailsPageStyles.topStepper);
-const StepperContainer = styled(Box)(() => personalDetailsPageStyles.stepperContainer);
-const StepperItem = styled(Box)(() => personalDetailsPageStyles.stepperItem);
-const CheckIcon = styled(CheckCircle)(() => personalDetailsPageStyles.checkIcon);
-const StepNumber = styled(Box)(() => personalDetailsPageStyles.stepNumber);
-const StepNumberText = styled(Typography)(() => personalDetailsPageStyles.stepNumberText);
-const StepLabel = styled(Typography)(() => personalDetailsPageStyles.stepLabel);
-const StepDivider = styled(Box)(() => personalDetailsPageStyles.stepDivider);
 const MainContainer = styled(Box)(() => personalDetailsPageStyles.mainContainer);
-const ToggleButton = styled(Box)(() => personalDetailsPageStyles.toggleButton);
+const SidebarGridItem = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
+  ...personalDetailsPageStyles.sidebarGridItem,
+  ...(isOpen ? {} : personalDetailsPageStyles.sidebarGridItemClosed),
+}));
+const ContentGridItem = styled(Box)(() => personalDetailsPageStyles.contentGridItem);
+const ToggleButton = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
+  ...personalDetailsPageStyles.toggleButton,
+  ...(isOpen ? personalDetailsPageStyles.toggleButtonOpen : {}),
+}));
 const MainBoard = styled(Box)(() => personalDetailsPageStyles.mainBoard);
 const BoardContainer = styled(Box)(() => personalDetailsPageStyles.boardContainer);
 const TitleSection = styled(Box)(() => personalDetailsPageStyles.titleSection);
@@ -32,17 +36,16 @@ const ScrollContainer = styled(Box)(() => personalDetailsPageStyles.scrollContai
 const InstructionText = styled(Typography)(() => personalDetailsPageStyles.instructionText);
 const BoldText = styled('span')(() => personalDetailsPageStyles.boldText);
 const FormContainer = styled(Box)(() => personalDetailsPageStyles.formContainer);
-const BottomNav = styled(Box)(() => personalDetailsPageStyles.bottomNav);
-const SaveButton = styled(MuiButton)(() => personalDetailsPageStyles.saveButton);
-const ChevronIconStyled = styled(ChevronRight)(() => personalDetailsPageStyles.chevronIcon);
 const ToggleIconStyled = styled(ChevronRightOutlined)(() => personalDetailsPageStyles.toggleIcon);
 
 const PersonalDetailsPage: React.FC<PersonalDetailsPageProps> = ({ onNext }) => {
   const { navigateTo } = useNavigation();
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const dispatch = useAppDispatch();
+  const isSidebarOpen = useAppSelector((state) => state.ui.sidebar.isOpen);
+  const candidateProfile = useAppSelector((state) => state.candidate.profile);
+  const { markComplete } = useSectionCompletion();
 
-  // Use custom form hook with validation
-  const { formData, errors, handleChange, validate, isFormValid } = useForm<PersonalDetailsData>({
+  const { formData, errors, handleChange, validate, isFormValid, setFormData } = useForm<PersonalDetailsData>({
     initialData: {
       firstName: '',
       lastName: '',
@@ -59,10 +62,43 @@ const PersonalDetailsPage: React.FC<PersonalDetailsPageProps> = ({ onNext }) => 
     },
   });
 
+  useEffect(() => {
+    dispatch(setCurrentStep(1));
+  }, [dispatch]);
+
+  useEffect(() => {
+    if (candidateProfile.user || candidateProfile.contactDetails) {
+      const updatedData: PersonalDetailsData = {
+        firstName: candidateProfile.user?.firstName || '',
+        lastName: candidateProfile.user?.lastName || '',
+        email: candidateProfile.user?.email || '',
+        mobilePhone: formatPhoneNumber(candidateProfile.contactDetails?.phoneNumber || ''),
+        address: candidateProfile.contactDetails?.address1 || '',
+      };
+      
+      if (Object.values(updatedData).some(value => value !== '')) {
+        setFormData(updatedData);
+      }
+    }
+  }, [candidateProfile, setFormData]);
+
   const handleSaveAndProceed = () => {
     if (!validate()) return;
     
-    // TODO: Add API call to save personal details when candidateService is implemented
+    dispatch(updateUserInfo({
+      firstName: formData.firstName,
+      lastName: formData.lastName,
+      email: formData.email,
+    }));
+    
+    dispatch(updateContactDetails({
+      phoneNumber: formData.mobilePhone,
+      address1: formData.address,
+    }));
+    
+    markComplete(WizardSectionId.YOUR_PROFILE);
+    
+    // TODO: Add API call to save personal details to backend when needed
     if (onNext) {
       onNext(formData);
     } else {
@@ -70,12 +106,8 @@ const PersonalDetailsPage: React.FC<PersonalDetailsPageProps> = ({ onNext }) => 
     }
   };
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
-  };
-
-  const handleStepClick = (stepIndex: number) => {
-    console.log('Navigate to step:', stepIndex);
+  const handleToggleSidebar = () => {
+    dispatch(toggleSidebar());
   };
 
   return (
@@ -83,123 +115,90 @@ const PersonalDetailsPage: React.FC<PersonalDetailsPageProps> = ({ onNext }) => 
       <Navbar />
       
       <PageContainer>
-        <TopStepper>
-          <StepperContainer>
-            <StepperItem onClick={() => handleStepClick(0)}>
-              <CheckIcon />
-              <StepLabel>Your Profile</StepLabel>
-              <StepDivider />
-            </StepperItem>
-            
-            <StepperItem onClick={() => handleStepClick(1)}>
-              <CheckIcon />
-              <StepLabel>Employment Preferences</StepLabel>
-              <StepDivider />
-            </StepperItem>
-            
-            <StepperItem onClick={() => handleStepClick(2)}>
-              <CheckIcon />
-              <StepLabel>Confirm Availability</StepLabel>
-              <StepDivider />
-            </StepperItem>
-            
-            <StepperItem onClick={() => handleStepClick(3)}>
-              <StepNumber>
-                <StepNumberText>4</StepNumberText>
-              </StepNumber>
-              <StepLabel>Certifications and Documentation</StepLabel>
-            </StepperItem>
-          </StepperContainer>
-        </TopStepper>
+        <WizardProgressStepper />
 
         <MainContainer>
           {!isSidebarOpen && (
-            <ToggleButton onClick={toggleSidebar}>
+            <ToggleButton isOpen={isSidebarOpen} onClick={handleToggleSidebar}>
               <ToggleIconStyled />
             </ToggleButton>
           )}
 
-          <WizardSidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} currentStep={0} />
+          <SidebarGridItem isOpen={isSidebarOpen}>
+            <WizardSidebar isOpen={isSidebarOpen} onToggle={handleToggleSidebar} />
+          </SidebarGridItem>
 
-          <MainBoard>
-            <BoardContainer>
-              <TitleSection>
-                <TitleContainer>
-                  <PageTitle>Your Profile</PageTitle>
-                  <StatusChipLarge>
-                    <StatusChipLargeText>In Progress</StatusChipLargeText>
-                  </StatusChipLarge>
-                </TitleContainer>
-              </TitleSection>
+          <ContentGridItem>
+            <MainBoard>
+              <BoardContainer>
+                <TitleSection>
+                  <TitleContainer>
+                    <PageTitle>Your Profile</PageTitle>
+                    <StatusChipLarge>
+                      <StatusChipLargeText>In Progress</StatusChipLargeText>
+                    </StatusChipLarge>
+                  </TitleContainer>
+                </TitleSection>
 
-              <ScrollContainer>
-                <InstructionText>
-                  Please confirm your personal details. Please note that you need to use your <BoldText>legal first and last name</BoldText> as listed on your Driver's License or government-issued ID:
-                </InstructionText>
+                <ScrollContainer>
+                  <InstructionText>
+                    Please confirm your personal details. Please note that you need to use your <BoldText>legal first and last name</BoldText> as listed on your Driver's License or government-issued ID:
+                  </InstructionText>
 
-                <FormContainer>
-                  <InputField
-                    label="First Name"
-                    value={formData.firstName}
-                    onChange={handleChange('firstName')}
-                    placeholder="John"
-                    required
-                    error={errors.firstName}
-                  />
-                  
-                  <InputField
-                    label="Last Name"
-                    value={formData.lastName}
-                    onChange={handleChange('lastName')}
-                    placeholder="Hammes"
-                    required
-                    error={errors.lastName}
-                  />
-                  
-                  <InputField
-                    label="Email"
-                    value={formData.email}
-                    onChange={handleChange('email')}
-                    placeholder="john.hammes@gmail.com"
-                    type="email"
-                    required
-                    error={errors.email}
-                  />
-                  
-                  <InputField
-                    label="Mobile Phone"
-                    value={formData.mobilePhone}
-                    onChange={handleChange('mobilePhone')}
-                    placeholder="(480) 891-0245"
-                    type="tel"
-                    required
-                    error={errors.mobilePhone}
-                  />
-                  
-                  <InputField
-                    label="Address"
-                    value={formData.address}
-                    onChange={handleChange('address')}
-                    placeholder="27777 Inkster Road Farmington Hills"
-                    required
-                    error={errors.address}
-                  />
-                </FormContainer>
-              </ScrollContainer>
-            </BoardContainer>
+                  <FormContainer>
+                    <InputField
+                      label="First Name"
+                      value={formData.firstName}
+                      onChange={handleChange('firstName')}
+                      required
+                      error={errors.firstName}
+                    />
+                    
+                    <InputField
+                      label="Last Name"
+                      value={formData.lastName}
+                      onChange={handleChange('lastName')}
+                      required
+                      error={errors.lastName}
+                    />
+                    
+                    <InputField
+                      label="Email"
+                      value={formData.email}
+                      onChange={handleChange('email')}
+                      type="email"
+                      required
+                      error={errors.email}
+                    />
+                    
+                    <InputField
+                      label="Mobile Phone"
+                      value={formData.mobilePhone}
+                      onChange={handleChange('mobilePhone')}
+                      type="tel"
+                      required
+                      error={errors.mobilePhone}
+                      disabled
+                    />
+                    
+                    <InputField
+                      label="Address"
+                      value={formData.address}
+                      onChange={handleChange('address')}
+                      required
+                      error={errors.address}
+                    />
+                  </FormContainer>
+                </ScrollContainer>
+              </BoardContainer>
 
-            <BottomNav>
-              <Box />
-              
-              <SaveButton 
-                onClick={handleSaveAndProceed} 
-                disabled={!isFormValid()}
-              >
-                Save & Proceed
-                <ChevronIconStyled />
-              </SaveButton>
-            </BottomNav>
-          </MainBoard>
+              <WizardNavigation
+                onNext={handleSaveAndProceed}
+                showBack={false}
+                disableNext={!isFormValid()}
+              />
+            </MainBoard>
+          </ContentGridItem>
         </MainContainer>
       </PageContainer>
     </RootContainer>

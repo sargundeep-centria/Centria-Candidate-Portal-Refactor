@@ -123,14 +123,56 @@ export const personalDetailsPageStyles = {
   },
   mainContainer: {
     display: 'flex',
-    gap: '16px',
+    gap: '24px',
     flex: 1,
     width: '100%',
-    position: 'relative' as const,
     overflow: 'hidden' as const,
     '@media (max-width: 1024px)': {
       flexDirection: 'column' as const,
+      gap: '16px',
     },
+  },
+  sidebarGridItem: {
+    width: '400px',
+    flexShrink: 0,
+    transition: 'width 0.3s ease, opacity 0.3s ease',
+    '@media (max-width: 1024px)': {
+      display: 'none',
+    },
+  },
+  sidebarGridItemClosed: {
+    width: '0px',
+    opacity: 0,
+    overflow: 'hidden' as const,
+  },
+  contentGridItem: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column' as const,
+    overflow: 'hidden',
+  },
+  toggleButton: {
+    position: 'absolute' as const,
+    left: '60px',
+    top: '50%',
+    transform: 'translateY(-50%)',
+    zIndex: 10,
+    width: '40px',
+    height: '40px',
+    backgroundColor: '#ffffff',
+    border: '1px solid #c5c5c5',
+    borderRadius: '0 8px 8px 0',
+    cursor: 'pointer',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    transition: 'left 0.3s ease',
+    '@media (max-width: 1024px)': {
+      display: 'none',
+    },
+  },
+  toggleButtonOpen: {
+    left: 'calc(60px + 400px + 24px)',
   },
   sidebar: {
     backgroundColor: '#ffffff',
@@ -170,25 +212,6 @@ export const personalDetailsPageStyles = {
     display: 'block',
     '&:hover': {
       opacity: 0.7,
-    },
-  },
-  toggleButton: {
-    position: 'absolute' as const,
-    left: '-16px',
-    top: '50%',
-    transform: 'translateY(-50%)',
-    zIndex: 10,
-    backgroundColor: '#ffffff',
-    borderRadius: '50%',
-    padding: '8px',
-    boxShadow: '0px 2px 8px rgba(0, 0, 0, 0.15)',
-    cursor: 'pointer',
-    display: 'none',
-    '@media (min-width: 1025px)': {
-      display: 'flex',
-    },
-    '&:hover': {
-      backgroundColor: '#f5f5f5',
     },
   },
   toggleIcon: {
@@ -246,7 +269,6 @@ export const personalDetailsPageStyles = {
   },
   mainBoard: {
     backgroundColor: '#ffffff',
-    border: '1px solid #e6f0ff',
     borderRadius: '16px',
     flex: 1,
     display: 'flex',
@@ -260,11 +282,12 @@ export const personalDetailsPageStyles = {
     display: 'flex',
     flexDirection: 'column' as const,
     gap: '12px',
-    padding: '20px 40px',
+    padding: '32px',
     overflow: 'hidden',
     flex: 1,
+    alignItems: 'center',
     '@media (max-width: 1024px)': {
-      padding: '16px 20px',
+      padding: '24px 16px',
     },
   },
   titleSection: {
@@ -272,6 +295,7 @@ export const personalDetailsPageStyles = {
     gap: '20px',
     alignItems: 'center',
     width: '100%',
+    maxWidth: '800px',
   },
   titleContainer: {
     display: 'flex',
@@ -308,11 +332,12 @@ export const personalDetailsPageStyles = {
     flexDirection: 'column' as const,
     gap: '12px',
     flex: 1,
-    width: '642px',
+    width: '100%',
+    maxWidth: '800px',
     overflowX: 'clip' as const,
     overflowY: 'auto' as const,
     '@media (max-width: 1024px)': {
-      width: '100%',
+      maxWidth: '100%',
     },
   },
   instructionText: {
@@ -336,14 +361,17 @@ export const personalDetailsPageStyles = {
   },
   bottomNav: {
     borderTop: '1px solid #e0e0e0',
-    padding: '12px 60px',
+    padding: '24px 32px',
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     width: '100%',
     backgroundColor: '#ffffff',
+    borderRadius: '0 0 16px 16px',
     '@media (max-width: 1024px)': {
-      padding: '12px 24px',
+      padding: '16px 24px',
+      flexDirection: 'column' as const,
+      gap: '12px',
     },
   },
   backButton: {

@@ -1,11 +1,12 @@
-import React from 'react';
-import { Box, Typography, Button as MuiButton, CircularProgress } from '@shared/mui';
+import React, { useEffect } from 'react';
+import { Box, Typography, Button as MuiButton, CircularProgress, Snackbar, Alert } from '@shared/mui';
 import { styled } from '@mui/material/styles';
 import { useNavigation } from '../../context/NavigationContext';
 import { useAppDispatch, useAppSelector } from '../../store/reducers/store';
-import { sendOTPThunk } from '../../store/slices/authSlice';
+import { sendOTPThunk, clearError } from '../../store/slices/authSlice';
 import { ROUTES } from '../../resources/routes-constants';
 import { Navbar, WelcomeBanner } from '@components/index';
+import { useToast } from '@hooks/index';
 import { LoginPageProps } from './LoginPage.types';
 import { loginPageStyles } from './LoginPage.styles';
 import { loginBackground, centriaLogo } from '@assets/index';
@@ -33,36 +34,26 @@ const LoginPage: React.FC<LoginPageProps> = ({ onGetPasscode }) => {
   const { navigateTo, applicationId } = useNavigation();
   const dispatch = useAppDispatch();
   const { loading, error } = useAppSelector((state) => state.auth);
+  const { toast, showToast, hideToast } = useToast();
+
+  useEffect(() => {
+    dispatch(clearError());
+  }, [dispatch]);
 
   const handleGetPasscode = async () => {
-    // Get application ID from URL params (query params or path params)
     if (!applicationId) {
-      console.error('Application ID is required but not found in URL');
-      alert('Application ID is required. Please access this page with a valid application ID in the URL.');
+      showToast('Application ID is required. Please access this page with a valid application ID in the URL.', 'error');
       return;
     }
     
-    console.log('Sending OTP for application ID:', applicationId);
-    
-    // Dispatch sendOTP action with applicationId
     const result = await dispatch(sendOTPThunk({ applicationId }));
     
-    console.log('OTP Result:', result);
-    
     if (sendOTPThunk.fulfilled.match(result)) {
-      console.log('OTP sent successfully, navigating to OTP confirmation page');
-      
-      // Application ID and phone number are now stored automatically by the thunk
-      
-      // Call optional callback
       if (onGetPasscode) {
         onGetPasscode();
       }
       
-      // Navigate to OTP confirmation
       navigateTo(ROUTES.OTP_CONFIRMATION);
-    } else {
-      console.error('OTP sending failed:', result);
     }
   };
 
@@ -135,6 +126,18 @@ const LoginPage: React.FC<LoginPageProps> = ({ onGetPasscode }) => {
           </FormContainer>
         </RightSection>
       </ContentContainer>
+
+      {/* Toast Notification */}
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={6000}
+        onClose={hideToast}
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+      >
+        <Alert onClose={hideToast} severity={toast.severity} sx={{ width: '100%' }}>
+          {toast.message}
+        </Alert>
+      </Snackbar>
     </RootContainer>
   );
 };

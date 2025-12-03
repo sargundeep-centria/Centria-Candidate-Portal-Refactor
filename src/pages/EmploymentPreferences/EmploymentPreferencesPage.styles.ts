@@ -23,11 +23,35 @@ export const employmentPreferencesPageStyles = {
     display: 'flex',
     flex: 1,
     overflow: 'hidden',
-    position: 'relative' as const,
+    padding: '0 60px',
+    gap: '24px',
+    '@media (max-width: 1024px)': {
+      padding: '0 24px',
+      gap: '16px',
+    },
+  },
+  sidebarGridItem: {
+    width: '400px',
+    flexShrink: 0,
+    transition: 'width 0.3s ease, opacity 0.3s ease',
+    '@media (max-width: 1024px)': {
+      display: 'none',
+    },
+  },
+  sidebarGridItemClosed: {
+    width: '0px',
+    opacity: 0,
+    overflow: 'hidden' as const,
+  },
+  contentGridItem: {
+    flex: 1,
+    display: 'flex',
+    flexDirection: 'column' as const,
+    overflow: 'hidden',
   },
   toggleButton: {
     position: 'absolute' as const,
-    left: '0px',
+    left: '60px',
     top: '50%',
     transform: 'translateY(-50%)',
     zIndex: 10,
@@ -40,13 +64,13 @@ export const employmentPreferencesPageStyles = {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    transition: 'left 0.3s ease, transform 0.3s ease',
+    transition: 'left 0.3s ease',
     '@media (max-width: 1024px)': {
       display: 'none',
     },
   },
   toggleButtonOpen: {
-    left: '400px',
+    left: 'calc(60px + 400px + 24px)',
   },
   toggleIcon: {
     width: '24px',
@@ -137,17 +161,22 @@ export const employmentPreferencesPageStyles = {
     display: 'flex',
     flexDirection: 'column' as const,
     overflow: 'hidden',
+    backgroundColor: '#ffffff',
+    borderRadius: '16px',
   },
   scrollContainer: {
     flex: 1,
     overflowY: 'auto' as const,
-    padding: '20px 60px',
+    padding: '32px',
+    display: 'flex',
+    justifyContent: 'center',
     '@media (max-width: 1024px)': {
-      padding: '16px 24px',
+      padding: '24px 16px',
     },
   },
   contentContainer: {
     maxWidth: '800px',
+    width: '100%',
     margin: '0 auto',
   },
   instructionText: {
@@ -223,11 +252,14 @@ export const employmentPreferencesPageStyles = {
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: '12px 60px',
+    padding: '24px 32px',
     borderTop: '1px solid #e0e0e0',
     backgroundColor: '#ffffff',
+    borderRadius: '0 0 16px 16px',
     '@media (max-width: 1024px)': {
-      padding: '12px 24px',
+      padding: '16px 24px',
+      flexDirection: 'column' as const,
+      gap: '12px',
     },
   },
   backButton: {

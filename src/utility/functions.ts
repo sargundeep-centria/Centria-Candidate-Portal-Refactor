@@ -26,3 +26,23 @@ export const maskPhoneNumber = (phoneNumber: string | null): string => {
     // Return masked format
     return `XXX XXX ${lastFour}`;
 }
+
+/**
+ * Formats a phone number to (XXX) XXX-XXXX format
+ * @param phone The phone number to format (handles +1 prefix and 10-digit numbers)
+ * @returns Formatted phone number in format "(480) 891-0245"
+ */
+export const formatPhoneNumber = (phone: string): string => {
+    const cleaned = phone.replace(/\D/g, '');
+    
+    if (cleaned.length === 11 && cleaned.startsWith('1')) {
+        const without1 = cleaned.slice(1);
+        return `(${without1.slice(0, 3)}) ${without1.slice(3, 6)}-${without1.slice(6)}`;
+    }
+    
+    if (cleaned.length === 10) {
+        return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
+    }
+    
+    return phone;
+};

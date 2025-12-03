@@ -8,6 +8,7 @@ import comedyMaskIcon from '@assets/images/comedy-mask-icon.svg';
 import localLibraryIcon from '@assets/images/local-library-icon.svg';
 import { SidebarStep, WizardSidebarProps } from './WizardSidebar.types';
 import { sidebarStyles } from './WizardSidebar.styles';
+import { useAppSelector, selectWizardSteps, selectCurrentStep } from '@store/index';
 
 const Sidebar = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
   ...sidebarStyles.sidebar,
@@ -25,33 +26,23 @@ const StatusChip = styled(Box)<{ status: 'in-progress' | 'completed' | 'not-star
 const StatusChipText = styled(Box)(() => sidebarStyles.statusChipText);
 const Divider = styled(Box)(() => sidebarStyles.divider);
 
-const WizardSidebar: React.FC<WizardSidebarProps> = ({ isOpen, onToggle, currentStep }) => {
-  const sidebarSteps: SidebarStep[] = [
-    {
-      icon: <Box component="img" src={articleIcon} alt="Article" sx={sidebarStyles.stepIcon} />,
-      label: 'Your Profile',
-      status: currentStep === 0 ? 'in-progress' : currentStep > 0 ? 'completed' : 'not-started',
-    },
-    {
-      icon: <Box component="img" src={supervisorAccountIcon} alt="Supervisor Account" sx={sidebarStyles.stepIcon} />,
-      label: 'Employment Preferences',
-      status: currentStep === 1 ? 'in-progress' : currentStep > 1 ? 'completed' : 'not-started',
-    },
-    {
-      icon: <Box component="img" src={comedyMaskIcon} alt="Comedy Mask" sx={sidebarStyles.stepIcon} />,
-      label: 'Confirm Availability',
-      status: currentStep === 2 ? 'in-progress' : currentStep > 2 ? 'completed' : 'not-started',
-    },
-    {
-      icon: <Box component="img" src={localLibraryIcon} alt="Local Library" sx={sidebarStyles.stepIcon} />,
-      label: 'Certifications and Documentation',
-      status: currentStep === 3 ? 'in-progress' : currentStep > 3 ? 'completed' : 'not-started',
-    },
-  ];
+const WizardSidebar: React.FC<WizardSidebarProps> = ({ isOpen, onToggle }) => {
+  const steps = useAppSelector(selectWizardSteps);
+  const currentStep = useAppSelector(selectCurrentStep);
+  const completedSections = useAppSelector((state) => state.candidate.completedSections);
 
-  const handleStepClick = (stepIndex: number) => {
-    console.log('Navigate to step:', stepIndex);
-  };
+  const icons = [articleIcon, supervisorAccountIcon, comedyMaskIcon, localLibraryIcon];
+
+  const sidebarSteps: SidebarStep[] = steps.map((step, index) => {
+    const isCompleted = completedSections.includes(step.id);
+    const isCurrent = currentStep === step.id;
+    
+    return {
+      icon: <Box component="img" src={icons[index]} alt={step.label} sx={sidebarStyles.stepIcon} />,
+      label: step.label,
+      status: isCompleted ? 'completed' : isCurrent ? 'in-progress' : 'not-started',
+    };
+  });
 
   return (
     <Sidebar isOpen={isOpen}>
@@ -68,7 +59,7 @@ const WizardSidebar: React.FC<WizardSidebarProps> = ({ isOpen, onToggle, current
 
       {sidebarSteps.map((step, index) => (
         <React.Fragment key={index}>
-          <SidebarItem onClick={() => handleStepClick(index)}>
+          <SidebarItem>
             {step.icon}
             <SidebarLabel>{step.label}</SidebarLabel>
             <StatusChip status={step.status}>

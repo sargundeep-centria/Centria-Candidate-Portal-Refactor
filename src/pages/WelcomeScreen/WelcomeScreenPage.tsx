@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Box, Typography, Button as MuiButton } from '@shared/mui';
 import { styled } from '@mui/material/styles';
 import { useNavigation } from '../../context/NavigationContext';
@@ -7,6 +7,9 @@ import { Navbar, WelcomeBanner } from '@components/index';
 import { loginBackground, centriaLogo } from '@assets/index';
 import { WelcomeScreenPageProps } from './WelcomeScreenPage.types';
 import { welcomeScreenPageStyles } from './WelcomeScreenPage.styles';
+import { useAppDispatch, useAppSelector } from '../../store';
+import { getCandidateDetailsThunk } from '../../store/slices/candidateSlice';
+import { setGlobalLoading } from '../../store/slices/uiSlice';
 
 const RootContainer = styled(Box)(() => welcomeScreenPageStyles.root);
 const ContentContainer = styled(Box)(() => welcomeScreenPageStyles.contentContainer);
@@ -27,12 +30,27 @@ const MobileGradient = styled(Box)(() => welcomeScreenPageStyles.mobileGradient)
 
 const WelcomeScreenPage: React.FC<WelcomeScreenPageProps> = ({ onGetStarted }) => {
   const { navigateTo } = useNavigation();
+  const dispatch = useAppDispatch();
+  const applicationId = useAppSelector((state) => state.auth.applicationId);
+  const loading = useAppSelector((state) => state.candidate.loading);
 
-  const handleGetStarted = () => {
-    if (onGetStarted) {
-      onGetStarted();
+  const handleGetStarted = async () => {
+    try {
+      if (applicationId) {
+        dispatch(setGlobalLoading(true));
+        await dispatch(getCandidateDetailsThunk({ applicationId })).unwrap();
+        dispatch(setGlobalLoading(false));
+      }
+      
+      if (onGetStarted) {
+        onGetStarted();
+      }
+      
+      navigateTo(ROUTES.PERSONAL_DETAILS);
+    } catch (error) {
+      dispatch(setGlobalLoading(false));
+      navigateTo(ROUTES.PERSONAL_DETAILS);
     }
-    navigateTo(ROUTES.PERSONAL_DETAILS);
   };
 
   return (
@@ -42,10 +60,8 @@ const WelcomeScreenPage: React.FC<WelcomeScreenPageProps> = ({ onGetStarted }) =
       <MobileGradient />
       
       <ContentContainer>
-        {/* Desktop Left Section - Welcome Banner */}
         <WelcomeBanner />
 
-        {/* Right Section with Content */}
         <RightSection>
           <FormContainer>
             <LogoSection>
@@ -53,7 +69,6 @@ const WelcomeScreenPage: React.FC<WelcomeScreenPageProps> = ({ onGetStarted }) =
             </LogoSection>
 
             <ContentSection>
-              {/* Mobile Welcome Text */}
               <MobileWelcomeText>Welcome to the</MobileWelcomeText>
               
               <MobilePortalTitle>
@@ -73,14 +88,13 @@ const WelcomeScreenPage: React.FC<WelcomeScreenPageProps> = ({ onGetStarted }) =
               </InstructionSection>
             </ContentSection>
 
-            <GetStartedButton onClick={handleGetStarted}>
+            <GetStartedButton onClick={handleGetStarted} disabled={loading}>
               Get Started
             </GetStartedButton>
           </FormContainer>
         </RightSection>
       </ContentContainer>
 
-      {/* Mobile Background */}
       <MobileBackground>
         <MobileBackgroundImg src={loginBackground} alt="" />
       </MobileBackground>

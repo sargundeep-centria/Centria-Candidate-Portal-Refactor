@@ -1,18 +1,30 @@
-import React, { useState } from 'react';
-import { Box, Typography, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon } from '@shared/mui';
+import React, { useState, useEffect } from 'react';
+import { Box, Typography, ChevronRight as ChevronRightIcon } from '@shared/mui';
 import { useNavigation } from '../../context/NavigationContext';
 import { ROUTES } from '../../resources/routes-constants';
 import { styled } from '@mui/material/styles';
-import { Navbar, WizardTopBar, WizardSidebar, Dropdown, Toggle, Checkbox, InputField } from '@components/index';
+import { Navbar, WizardProgressStepper, WizardSidebar, WizardNavigation, Dropdown, Toggle, Checkbox, InputField } from '@components/index';
+import { useSectionCompletion } from '@hooks/index';
 import type { EmploymentPreferencesData } from '../../types/employmentPreferences';
 import { EMPLOYMENT_TYPE_OPTIONS, LANGUAGE_OPTIONS } from '../../types/employmentPreferences';
 import { employmentPreferencesPageStyles } from './EmploymentPreferencesPage.styles';
+import { useAppDispatch, useAppSelector, toggleSidebar, setCurrentStep } from '@store/index';
+import { updateEmploymentPreferences } from '../../store/slices/candidateSlice';
+import { WizardSectionId } from '../../types/wizardSections';
 
 const RootContainer = styled(Box)(() => employmentPreferencesPageStyles.root);
 const PageContainer = styled(Box)(() => employmentPreferencesPageStyles.pageContainer);
 const TopStepperContainer = styled(Box)(() => employmentPreferencesPageStyles.topStepperContainer);
 const MainContainer = styled(Box)(() => employmentPreferencesPageStyles.mainContainer);
-const ToggleButton = styled(Box)(() => employmentPreferencesPageStyles.toggleButton);
+const SidebarGridItem = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
+  ...employmentPreferencesPageStyles.sidebarGridItem,
+  ...(isOpen ? {} : employmentPreferencesPageStyles.sidebarGridItemClosed),
+}));
+const ContentGridItem = styled(Box)(() => employmentPreferencesPageStyles.contentGridItem);
+const ToggleButton = styled(Box)<{ isOpen: boolean }>(({ isOpen }) => ({
+  ...employmentPreferencesPageStyles.toggleButton,
+  ...(isOpen ? employmentPreferencesPageStyles.toggleButtonOpen : {}),
+}));
 const MainBoard = styled(Box)(() => employmentPreferencesPageStyles.mainBoard);
 const ScrollContainer = styled(Box)(() => employmentPreferencesPageStyles.scrollContainer);
 const ContentContainer = styled(Box)(() => employmentPreferencesPageStyles.contentContainer);
@@ -27,11 +39,6 @@ const ToggleLabel = styled(Typography)(() => employmentPreferencesPageStyles.tog
 const LanguagesContainer = styled(Box)(() => employmentPreferencesPageStyles.languagesContainer);
 const LanguagesLabel = styled(Typography)(() => employmentPreferencesPageStyles.languagesLabel);
 const LanguagesGrid = styled(Box)(() => employmentPreferencesPageStyles.languagesGrid);
-const BottomNav = styled(Box)(() => employmentPreferencesPageStyles.bottomNav);
-const BackButton = styled(Box)(() => employmentPreferencesPageStyles.backButton);
-const NextButton = styled(Box)(() => employmentPreferencesPageStyles.nextButton);
-const ChevronIconStyled = styled(ChevronLeftIcon)(() => employmentPreferencesPageStyles.chevronIcon);
-const ChevronRightIconStyled = styled(ChevronRightIcon)(() => employmentPreferencesPageStyles.chevronIcon);
 const ToggleIconStyled = styled(ChevronRightIcon)(() => employmentPreferencesPageStyles.toggleIcon);
 const ErrorText = styled(Typography)(() => employmentPreferencesPageStyles.errorText);
 
@@ -42,8 +49,11 @@ export interface EmploymentPreferencesPageProps {
 
 const EmploymentPreferencesPage: React.FC<EmploymentPreferencesPageProps> = ({ onNext, onBack }) => {
   const { navigateTo } = useNavigation();
+  const dispatch = useAppDispatch();
+  const isSidebarOpen = useAppSelector((state) => state.ui.sidebar.isOpen);
+  const savedEmploymentPreferences = useAppSelector((state) => state.candidate.profile.employmentPreferences);
+  const { markComplete } = useSectionCompletion();
   
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [formData, setFormData] = useState<EmploymentPreferencesData>({
     hoursPerWeek: '',
     workAtCenter: false,
@@ -57,15 +67,18 @@ const EmploymentPreferencesPage: React.FC<EmploymentPreferencesPageProps> = ({ o
   });
   const [errors, setErrors] = useState<Partial<Record<keyof EmploymentPreferencesData, string>>>({});
 
-  const topSteps = [
-    { number: 1, label: 'Personal Details', completed: true, status: 'completed' as const },
-    { number: 2, label: 'Employment Preferences', completed: false, status: 'active' as const },
-    { number: 3, label: 'Confirm Availability', completed: false, status: 'inactive' as const },
-    { number: 4, label: 'Certifications and Documentation', completed: false, status: 'inactive' as const },
-  ];
+  useEffect(() => {
+    dispatch(setCurrentStep(2));
+  }, [dispatch]);
 
-  const toggleSidebar = () => {
-    setIsSidebarOpen(!isSidebarOpen);
+  useEffect(() => {
+    if (savedEmploymentPreferences) {
+      setFormData(savedEmploymentPreferences);
+    }
+  }, [savedEmploymentPreferences]);
+
+  const handleToggleSidebar = () => {
+    dispatch(toggleSidebar());
   };
 
 
@@ -111,6 +124,11 @@ const EmploymentPreferencesPage: React.FC<EmploymentPreferencesPageProps> = ({ o
       return;
     }
     
+    // Save employment preferences to store
+    dispatch(updateEmploymentPreferences(formData));
+    
+    markComplete(WizardSectionId.EMPLOYMENT_PREFERENCES);
+    
     // TODO: Add API call to save employment preferences when candidateService is implemented
     if (onNext) {
       onNext();
@@ -123,26 +141,27 @@ const EmploymentPreferencesPage: React.FC<EmploymentPreferencesPageProps> = ({ o
     <RootContainer>
       <Navbar />
       <PageContainer>
-        <TopStepperContainer>
-          <WizardTopBar steps={topSteps} currentStep={2} />
-        </TopStepperContainer>
+        <WizardProgressStepper />
         <MainContainer>
           {!isSidebarOpen && (
-            <ToggleButton onClick={toggleSidebar}>
+            <ToggleButton isOpen={isSidebarOpen} onClick={handleToggleSidebar}>
               <ToggleIconStyled />
             </ToggleButton>
           )}
           
-          <WizardSidebar isOpen={isSidebarOpen} onToggle={toggleSidebar} currentStep={1} />
+          <SidebarGridItem isOpen={isSidebarOpen}>
+            <WizardSidebar isOpen={isSidebarOpen} onToggle={handleToggleSidebar} />
+          </SidebarGridItem>
           
-          <MainBoard>
-            <ScrollContainer>
-              <ContentContainer>
-                <InstructionText>
-                  Your preferences will help us connect you with the most suitable job opportunities. Please
-                  indicate your preferences below. Note that these are preferences only and are not guaranteed.
-                </InstructionText>
-                <FormSection>
+          <ContentGridItem>
+            <MainBoard>
+              <ScrollContainer>
+                <ContentContainer>
+                  <InstructionText>
+                    Your preferences will help us connect you with the most suitable job opportunities. Please
+                    indicate your preferences below. Note that these are preferences only and are not guaranteed.
+                  </InstructionText>
+                  <FormSection>
                   <QuestionContainer>
                     <QuestionLabel>How many hours per week would you like to work?</QuestionLabel>
                     <Dropdown
@@ -267,17 +286,12 @@ const EmploymentPreferencesPage: React.FC<EmploymentPreferencesPageProps> = ({ o
                 </FormSection>
               </ContentContainer>
             </ScrollContainer>
-            <BottomNav>
-              <BackButton onClick={handleBack}>
-                <ChevronIconStyled />
-                Back
-              </BackButton>
-              <NextButton onClick={handleNext}>
-                Save and Close
-                <ChevronRightIconStyled />
-              </NextButton>
-            </BottomNav>
+            <WizardNavigation
+              onBack={handleBack}
+              onNext={handleNext}
+            />
           </MainBoard>
+        </ContentGridItem>
         </MainContainer>
       </PageContainer>
     </RootContainer>

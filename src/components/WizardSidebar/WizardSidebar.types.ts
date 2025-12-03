@@ -7,5 +7,4 @@ export interface SidebarStep {
 export interface WizardSidebarProps {
   isOpen: boolean;
   onToggle: () => void;
-  currentStep: number;
 }

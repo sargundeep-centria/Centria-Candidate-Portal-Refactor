@@ -1,5 +1,6 @@
 import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { authService } from '../../api/services/authService';
+import { setGlobalLoading } from './uiSlice';
 import type {
   SendOTPRequest,
   SendOTPResponse,
@@ -32,7 +33,7 @@ interface AuthState {
 const initialState: AuthState = {
   isAuthenticated: !!localStorage.getItem('authToken'),
   token: localStorage.getItem('authToken'),
-  candidateId: localStorage.getItem('candidateId'),
+  candidateId: null,
   applicationId: null,
   phoneNumber: null,
   otpId: null,
@@ -46,25 +47,21 @@ const initialState: AuthState = {
 // Async Thunks
 // ==========================================
 
-/**
- * Send OTP Thunk
- */
 export const sendOTPThunk = createAsyncThunk<
-  SendOTPResponse & { applicationId: string },
+  SendOTPResponse,
   SendOTPRequest,
   { rejectValue: string }
 >(
   'auth/sendOTP',
-  async (request, { rejectWithValue }) => {
+  async (request, { rejectWithValue, dispatch }) => {
     try {
+      dispatch(setGlobalLoading(true));
       const response = await authService.sendOTP(request);
-      // Include applicationId from request in the response
-      return {
-        ...response,
-        applicationId: request.applicationId || request.candidateId || '',
-      };
+      return response;
     } catch (error: any) {
       return rejectWithValue(error.message || 'Failed to send OTP');
+    } finally {
+      dispatch(setGlobalLoading(false));
     }
   }
 );
@@ -78,12 +75,15 @@ export const verifyOTPThunk = createAsyncThunk<
   { rejectValue: string }
 >(
   'auth/verifyOTP',
-  async (request, { rejectWithValue }) => {
+  async (request, { rejectWithValue, dispatch }) => {
     try {
+      dispatch(setGlobalLoading(true));
       const response = await authService.verifyOTP(request);
       return response;
     } catch (error: any) {
       return rejectWithValue(error.message || 'Failed to verify OTP');
+    } finally {
+      dispatch(setGlobalLoading(false));
     }
   }
 );
@@ -131,7 +131,6 @@ const authSlice = createSlice({
       state.error = null;
       state.otpVerificationAttempts = 0;
       localStorage.removeItem('authToken');
-      localStorage.removeItem('candidateId');
     },
     
     // Clear error
@@ -156,8 +155,9 @@ const authSlice = createSlice({
     builder.addCase(sendOTPThunk.fulfilled, (state, action) => {
       state.loading = false;
       state.otpId = action.payload.otpId;
-      state.applicationId = action.payload.applicationId; // Store application ID for API calls
-      state.phoneNumber = action.payload.phoneNumber; // Store phone number from API response for display
+      state.applicationId = action.payload.applicationId;
+      state.candidateId = action.payload.candidateId;
+      state.phoneNumber = action.payload.phoneNumber;
       state.otpSentAt = Date.now();
       state.error = null;
     });
@@ -186,7 +186,7 @@ const authSlice = createSlice({
     
     builder.addCase(verifyOTPThunk.rejected, (state, action) => {
       state.loading = false;
-      state.error = action.payload || 'Failed to verify OTP';
+      state.error = 'OTP is Invalid. Please try again';
       state.otpVerificationAttempts += 1;
     });
     
