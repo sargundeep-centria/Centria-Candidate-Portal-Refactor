@@ -12,7 +12,6 @@ export { default as Checkbox } from './Checkbox';
 export { default as WizardSidebar } from './WizardSidebar';
 export { default as WizardNavigation } from './WizardNavigation';
 export { default as ConfirmationModal } from './ConfirmationModal';
-export { default as DateDisplay } from './DateDisplay';
 export { default as PageLoader } from './PageLoader';
 
 // Layout exports

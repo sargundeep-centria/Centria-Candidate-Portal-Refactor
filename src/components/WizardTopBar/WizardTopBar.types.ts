@@ -1,4 +1,4 @@
-import { Step } from './Stepper.types';
+import { Step } from '../Stepper/Stepper.types';
 
 export interface WizardTopBarProps {
   steps: Step[];

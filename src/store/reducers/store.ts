@@ -1,5 +1,4 @@
 import { ThunkDispatch, UnknownAction, combineReducers, configureStore } from '@reduxjs/toolkit'
-import data from './data'
 import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux'
 import authReducer from '../slices/authSlice'
 import uiReducer from '../slices/uiSlice'
@@ -7,7 +6,6 @@ import wizardReducer from '../slices/wizardSlice'
 import candidateReducer from '../slices/candidateSlice'
 
 const rootReducer = combineReducers({
-    data,
     auth: authReducer,
     ui: uiReducer,
     wizard: wizardReducer,

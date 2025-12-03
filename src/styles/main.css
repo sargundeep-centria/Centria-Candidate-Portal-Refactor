@@ -1,11 +1,3 @@
-/* Import Variables */
-@import './variables.css';
-
-/* Import Component Styles */
-@import './HomePage.css';
-@import './DateDisplay.css';
-@import './NotFoundPage.css';
-
 /* Global Styles */
 * {
   box-sizing: border-box;
