@@ -14,7 +14,6 @@ pnpm dev
 pnpm start
 ```
 
-Opens at http://localhost:3002
 
 ## 🏗️ Build
 
