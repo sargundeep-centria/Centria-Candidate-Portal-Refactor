@@ -37,14 +37,14 @@ export default function VoiceControls() {
         >
           Connect
         </Button>
-        
+
         <Button
           variant="outlined"
           startIcon={isMuted ? <MicOff /> : <Mic />}
           onClick={handleMute}
           disabled={!isConnected}
-          sx={{ 
-            textTransform: 'none', 
+          sx={{
+            textTransform: 'none',
             fontWeight: 600,
             color: isMuted ? 'warning.main' : 'text.primary',
             borderColor: isMuted ? 'warning.main' : 'divider',
@@ -52,14 +52,14 @@ export default function VoiceControls() {
         >
           {isMuted ? 'Unmute' : 'Mute'}
         </Button>
-        
+
         <Button
           variant="outlined"
           startIcon={<PhoneDisabled />}
           onClick={handleDisconnect}
           disabled={!isConnected}
-          sx={{ 
-            textTransform: 'none', 
+          sx={{
+            textTransform: 'none',
             fontWeight: 600,
             color: 'error.main',
             borderColor: 'error.main',
@@ -71,18 +71,18 @@ export default function VoiceControls() {
 
       {/* Microphone Level */}
       <Box>
-        <Typography variant="body2" gutterBottom>
+        <Typography variant="body2" gutterBottom sx={{ color: 'grey.400' }}>
           Mic level
         </Typography>
         <LinearProgress
           variant="determinate"
           value={micLevel}
           sx={{
-            height: 6,
-            borderRadius: 3,
+            height: 4,
+            borderRadius: 2,
             backgroundColor: 'rgba(255, 255, 255, 0.1)',
             '& .MuiLinearProgress-bar': {
-              borderRadius: 3,
+              borderRadius: 2,
               backgroundColor: micLevel > 80 ? 'error.main' : 'primary.main',
             },
           }}
@@ -91,7 +91,7 @@ export default function VoiceControls() {
 
       {/* Audio Controls */}
       <Box>
-        <Typography variant="body2" gutterBottom>
+        <Typography variant="body2" gutterBottom sx={{ color: 'grey.400' }}>
           Playback volume
         </Typography>
         <Slider
@@ -100,21 +100,20 @@ export default function VoiceControls() {
           min={0}
           max={400}
           step={10}
-          valueLabelDisplay="auto"
-          valueLabelFormat={(value: number) => `${value}%`}
-          sx={{ mb: 1 }}
+          sx={{ mb: 1, color: 'primary.main' }}
         />
-        
+
         <FormControlLabel
           control={
             <Checkbox
               checked={loudnessBoost}
               onChange={(e: React.ChangeEvent<HTMLInputElement>) => setLoudnessBoost(e.target.checked)}
               size="small"
+              sx={{ color: 'grey.500', '&.Mui-checked': { color: 'primary.main' } }}
             />
           }
           label="Loudness boost"
-          sx={{ color: 'text.secondary' }}
+          sx={{ color: 'grey.400' }}
         />
       </Box>
     </Box>

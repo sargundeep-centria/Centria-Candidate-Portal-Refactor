@@ -15,27 +15,22 @@ export default function Transcript() {
   }, [transcript]);
 
   return (
-    <Paper
+    <Box
       ref={scrollRef}
       sx={{
         flex: 1,
-        p: 2,
-        backgroundColor: 'rgba(255, 255, 255, 0.05)',
-        border: '1px solid',
-        borderColor: 'divider',
-        borderRadius: 2,
-        maxHeight: '400px',
+        // Remove border and background to make it look like floating bubbles on the panel
         overflowY: 'auto',
         display: 'flex',
         flexDirection: 'column',
-        gap: 1,
+        gap: 2, // More gap between messages
+        pr: 1 // Padding for scrollbar
       }}
     >
       {transcript.length === 0 ? (
-        <Typography 
-          variant="body2" 
-          color="text.secondary" 
-          sx={{ textAlign: 'center', py: 2 }}
+        <Typography
+          variant="body2"
+          sx={{ textAlign: 'center', py: 4, color: 'grey.700' }}
         >
           No messages yet. Connect to start the conversation.
         </Typography>
@@ -44,7 +39,7 @@ export default function Transcript() {
           <TranscriptEntry key={entry.id} entry={entry} />
         ))
       )}
-    </Paper>
+    </Box>
   );
 }
 
@@ -54,39 +49,33 @@ interface TranscriptEntryProps {
 
 function TranscriptEntry({ entry }: TranscriptEntryProps) {
   const isUser = entry.role === 'user';
-  
+
   return (
     <Box
       sx={{
         display: 'flex',
         flexDirection: 'column',
         alignItems: isUser ? 'flex-end' : 'flex-start',
-        mb: 1,
       }}
     >
+      <Box sx={{ display: 'flex', alignItems: 'center', mb: 0.5 }}>
+        <Typography variant="caption" sx={{ color: 'grey.500', fontWeight: 600, mr: 1 }}>
+          {isUser ? 'You' : 'Assistant'}
+        </Typography>
+      </Box>
       <Box
         sx={{
-          maxWidth: '80%',
+          maxWidth: '85%',
           p: 1.5,
           borderRadius: 2,
-          backgroundColor: isUser ? 'primary.main' : 'background.paper',
-          color: isUser ? 'primary.contrastText' : 'text.primary',
-          border: isUser ? 'none' : '1px solid',
-          borderColor: isUser ? 'transparent' : 'divider',
+          // Dark Theme Colors
+          bgcolor: isUser ? '#1976d2' : '#2a2e35',
+          color: isUser ? 'white' : 'grey.300',
+          border: '1px solid',
+          borderColor: isUser ? '#1976d2' : '#3f444d',
         }}
       >
-        <Typography 
-          variant="caption" 
-          sx={{ 
-            fontWeight: 600,
-            color: isUser ? 'inherit' : 'text.secondary',
-            display: 'block',
-            mb: 0.5,
-          }}
-        >
-          {isUser ? 'You' : 'Oliver'}:
-        </Typography>
-        <Typography variant="body2">
+        <Typography variant="body2" sx={{ lineHeight: 1.5 }}>
           {entry.text}
         </Typography>
       </Box>
